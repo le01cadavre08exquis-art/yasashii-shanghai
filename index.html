@@ -53,11 +53,32 @@
     #title-stats { margin: 0; font-size: clamp(1rem, 2.6vmin, 1.25rem); color: #FFE08A; min-height: 1.4em; }
 
     #play { flex: 1; min-height: 0; display: grid; grid-template: "top" auto "note" auto "board" 1fr "msg" auto "side" auto / 1fr; }
-    #topbar { grid-area: top; display: flex; align-items: center; justify-content: space-between; padding: 8px 14px 2px; gap: 10px; }
-    #topbar h1 { margin: 0; font-size: clamp(1.15rem, 3.2vmin, 1.7rem); letter-spacing: 0.1em; color: var(--gold); }
-    #topright { display: flex; align-items: baseline; gap: 16px; }
-    #streak { font-size: clamp(1.05rem, 2.8vmin, 1.4rem); color: #FFE08A; font-weight: 800; min-width: 6.5em; text-align: right; }
-    #remain { font-size: clamp(1.05rem, 2.8vmin, 1.35rem); font-weight: 800; }
+    #topbar { grid-area: top; display: flex; align-items: center; gap: 10px; padding: 8px 12px 6px; }
+    #topbar h1 { margin: 0; flex: 1; min-width: 0; font-size: clamp(1.05rem, 3vmin, 1.6rem); letter-spacing: 0.1em; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #btn-menu.hamburger {
+      flex: 0 0 auto; width: 56px; height: 56px; min-width: 56px; min-height: 56px; padding: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(255,246,228,0.12); color: var(--ivory); border-color: #D9B866;
+      box-shadow: 0 3px 0 #14040A; border-radius: 14px;
+    }
+    #btn-menu.hamburger svg { width: 28px; height: 28px; display: block; }
+    #btn-menu.hamburger:active { transform: translateY(2px); box-shadow: 0 1px 0 #14040A; }
+    #status-panel {
+      flex: 0 0 auto; display: flex; align-items: center; gap: 10px;
+      background: rgba(40, 8, 10, 0.72); border: 3px solid #D9B04E; border-radius: 16px;
+      padding: 4px 6px 4px 14px; box-shadow: 0 3px 0 #14040A;
+    }
+    #status-info { display: flex; flex-direction: column; justify-content: center; gap: 0; min-width: 6.2em; }
+    #remain { font-size: clamp(1.05rem, 2.8vmin, 1.35rem); font-weight: 800; line-height: 1.2; }
+    #streak { font-size: clamp(0.95rem, 2.4vmin, 1.2rem); color: #FFE08A; font-weight: 800; min-height: 1.1em; line-height: 1.2; }
+    #btn-hint.hint-btn {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      background: #FFF6E4; color: var(--ink); border-color: #5A2A0E;
+      min-height: 56px; min-width: 7.2em; padding: 6px 14px 6px 12px;
+      font-size: clamp(1.1rem, 3vmin, 1.45rem); border-radius: 12px; box-shadow: 0 3px 0 #5A2A0E;
+    }
+    #btn-hint.hint-btn svg { width: 28px; height: 28px; flex: 0 0 auto; display: block; }
+    #btn-hint.hint-btn:disabled { opacity: 0.4; }
     #rotate-note { grid-area: note; display: none; text-align: center; font-size: 1rem; padding: 2px 12px 0; opacity: 0.9; }
     #board-wrap { grid-area: board; min-height: 0; position: relative; margin: 2px 8px; }
     #board { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
@@ -65,8 +86,6 @@
     #msg { grid-area: msg; text-align: center; min-height: 1.5em; font-size: clamp(1.05rem, 2.7vmin, 1.3rem); padding: 2px 12px 4px; font-weight: 700; color: #FFE9A8; }
     #side { grid-area: side; padding: 4px 12px 12px; display: flex; flex-direction: column; gap: 12px; }
     #items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    #toolbar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    #toolbar button { min-height: 56px; font-size: clamp(1.1rem, 3vmin, 1.5rem); }
     .item { position: relative; min-height: 78px; padding: 6px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; border-color: #7A4A12; }
     .item .in { font-size: clamp(1.1rem, 3vmin, 1.5rem); }
     .item .id { font-size: clamp(0.8rem, 2vmin, 1rem); font-weight: 600; opacity: 0.85; }
@@ -82,10 +101,15 @@
       #play { grid-template: "top top" auto "board side" 1fr "msg side" auto / 1fr minmax(240px, 25vw); }
       #side { justify-content: center; padding: 8px 16px 12px 8px; gap: 14px; }
       #items { grid-template-columns: 1fr; gap: 14px; }
-      #toolbar { grid-template-columns: 1fr; gap: 10px; }
       .item { min-height: 72px; }
-      #toolbar button { min-height: 54px; }
     }
+
+    /* ハンバーガーから開くメニュー（ゲームの上に重ねる） */
+    #menu { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 16; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; background: rgba(30, 6, 9, 0.82); }
+    #menu-card { width: min(92vw, 520px); display: flex; flex-direction: column; align-items: stretch; gap: 14px; text-align: center; }
+    #menu-card h1 { margin: 0 0 4px; font-size: clamp(1.8rem, 6vmin, 2.8rem); letter-spacing: 0.12em; color: var(--gold); text-shadow: 0 3px 0 #1A0406; }
+    #menu .menu-btn { min-width: 0; width: 100%; min-height: 76px; font-size: clamp(1.4rem, 4.2vmin, 2rem); padding: 12px 20px; }
+    #menu .menu-btn.ghost { background: #3B0F13; color: #FFF6E4; border-color: #D9B866; box-shadow: 0 4px 0 #14040A; }
 
     .overlay { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; background: rgba(30, 6, 9, 0.82); }
     .overlay h2 { margin: 0; font-size: clamp(3rem, 12vmin, 6rem); letter-spacing: 0.1em; color: var(--gold); text-shadow: 0 4px 0 #1A0406; }
@@ -116,7 +140,7 @@
       <hr class="rule">
       <p class="lead">同じ絵の牌を、2まいそろえて<br>なくしましょう。</p>
       <div class="sample-row" id="samples"></div>
-      <p class="sub">牌をタッチすると、下の「手持ち」に入ります。<br>同じ絵が2まいそろうと、消えます。<br>金色の「福」の牌は、まわりを一気にかたづけます。</p>
+      <p class="sub">牌をタッチすると、上の「手持ち」に入ります。<br>同じ絵が2まいそろうと、消えます。<br>金色の「福」の牌を2まいそろえると、まわりを一気にかたづけます。</p>
       <p id="title-stats"></p>
       <button type="button" class="big-btn gold" id="btn-continue">つづきから</button>
       <button type="button" class="big-btn gold" id="btn-start">はじめる</button>
@@ -124,8 +148,20 @@
 
     <section id="play" class="hidden">
       <div id="topbar">
+        <button type="button" class="hamburger" id="btn-menu" aria-label="メニュー">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2.4H3V6zm0 4.8h18v2.4H3v-2.4zm0 4.8h18V18H3v-2.4z"/></svg>
+        </button>
         <h1>やさしい上海</h1>
-        <div id="topright"><div id="streak"></div><div id="remain">のこり 44</div></div>
+        <div id="status-panel">
+          <div id="status-info">
+            <div id="remain">のこり 100</div>
+            <div id="streak"></div>
+          </div>
+          <button type="button" class="hint-btn" id="btn-hint" aria-label="ヒント">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#C48A10" d="M9 21h6v-1.5H9V21zm.75-3h4.5a.75.75 0 0 0 .75-.75V16.2c1.95-1.02 3.25-3.07 3.25-5.45C18.25 7.05 15.42 4.2 12 4.2S5.75 7.05 5.75 10.75c0 2.38 1.3 4.43 3.25 5.45v1.05c0 .41.34.75.75.75zM12 2a8.76 8.76 0 0 1 8.75 8.75c0 3.12-1.63 5.86-4.1 7.4v.6c0 1.24-1 2.25-2.25 2.25h-4.8c-1.24 0-2.25-1-2.25-2.25v-.6a8.74 8.74 0 0 1-4.1-7.4A8.76 8.76 0 0 1 12 2z"/></svg>
+            <span>ヒント</span>
+          </button>
+        </div>
       </div>
       <div id="rotate-note"></div>
       <div id="board-wrap"><div id="board"><canvas id="cv"></canvas></div></div>
@@ -136,21 +172,18 @@
           <button type="button" class="item gold" id="it-reduce" data-item="reduce"><span class="in">てもち へらす</span><span class="id">1まい いっしょに けす</span><span class="badge">1</span></button>
           <button type="button" class="item gold" id="it-perfect" data-item="perfect"><span class="in">ぴったり ヒント</span><span class="id">いい牌を ひからせる</span><span class="badge">1</span></button>
         </div>
-        <div id="toolbar">
-          <button type="button" class="gold" id="btn-hint">ヒント</button>
-          <button type="button" id="btn-undo">もどる</button>
-          <button type="button" id="btn-menu">メニュー</button>
-        </div>
       </div>
     </section>
 
-    <section id="menu" class="panel hidden">
-      <h1>メニュー</h1>
-      <button type="button" class="menu-btn gold" id="btn-resume">つづける</button>
-      <button type="button" class="menu-btn" id="btn-restart">はじめから</button>
-      <button type="button" class="menu-btn" id="btn-new">あたらしいあそび</button>
-      <button type="button" class="menu-btn" id="btn-sound">おと　あり</button>
-      <button type="button" class="menu-btn ghost" id="btn-totitle">タイトルへ</button>
+    <section id="menu" class="hidden" aria-hidden="true">
+      <div id="menu-card">
+        <h1>メニュー</h1>
+        <button type="button" class="menu-btn gold" id="btn-resume">つづける</button>
+        <button type="button" class="menu-btn" id="btn-restart">はじめから</button>
+        <button type="button" class="menu-btn" id="btn-new">あたらしいあそび</button>
+        <button type="button" class="menu-btn" id="btn-sound">おと　あり</button>
+        <button type="button" class="menu-btn ghost" id="btn-totitle">タイトルへ</button>
+      </div>
     </section>
 
     <section id="clear" class="hidden">
@@ -191,105 +224,141 @@
     { id: "tohro",   label: "ちょうちん", color: "#F0A800", text: "#A86E00" },
     { id: "sensu",   label: "せんす",     color: "#6C2DB5", text: "#5A2299" },
     { id: "take",    label: "たけ",       color: "#0A6E78", text: "#0A6E78" },
+    { id: "kotobuki",label: "ことぶき",   color: "#E05A00", text: "#B33E00" },
     { id: "fuku",    label: "ボーナス",   color: "#B00B26", text: "#8E0A1E" }
   ];
-  const NT = 8, BONUS = 8;
+  const NT = 9, BONUS = 9;
 
   /* ============================================================
    *  盤面：縦長 7列×4行、3段、全44枚（うちボーナス牌2枚）
    * ============================================================ */
   const LAYOUT = [];
   function row(z, y, x0, x1) { for (let x = x0; x <= x1; x++) LAYOUT.push({ x: x, y: y, z: z }); }
-  row(0, 0, 1, 5); row(0, 1, 0, 6); row(0, 2, 0, 6); row(0, 3, 1, 5);   // 下段 24
-  row(1, 0, 2, 4); row(1, 1, 1, 5); row(1, 2, 1, 5); row(1, 3, 2, 4);   // 中段 16
-  row(2, 0, 3, 3); row(2, 1, 3, 3); row(2, 2, 3, 3); row(2, 3, 3, 3);   // 上段  4
-  const N = LAYOUT.length;        // 44
-  const HB = 22, P22 = 4194304;   // 盤面の有無は 22ビット×2 で持つ
-  const ALL_LO = P22 - 1, ALL_HI = P22 - 1;
-  const HAND_MAX = 4;
+  /* 100枚・3段：下段 8×6=48、中段 6×6=36、上段 4×4=16 */
+  for (let y = 0; y <= 5; y++) row(0, y, 0, 7);
+  for (let y = 0; y <= 5; y++) row(1, y, 1, 6);
+  for (let y = 1; y <= 4; y++) row(2, y, 2, 5);
+  const N = LAYOUT.length;        // 100
+  const COLS = 8, ROWS = 6, XS = 1.12, YS = 1.10, LX = 0.14, LY = 0.10;
+  const HAND_MAX = 4, BONUS_COUNT = 4;
+  const WORDS = 4;
 
-  const ABL = new Int32Array(N), ABH = new Int32Array(N), LL = new Int32Array(N), LH = new Int32Array(N), RL = new Int32Array(N), RH = new Int32Array(N);
-  function setb(lo, hi, i, j) { if (j < HB) lo[i] |= (1 << j); else hi[i] |= (1 << (j - HB)); }
+  function emptyMask() { return [0, 0, 0, 0]; }
+  function fullMask() {
+    const m = [0, 0, 0, 0];
+    for (let i = 0; i < N; i++) m[i >> 5] |= (1 << (i & 31));
+    return m;
+  }
+  function copyM(m) { return [m[0], m[1], m[2], m[3]]; }
+  function has(m, i) { return ((m[i >> 5] >>> (i & 31)) & 1) === 1; }
+  function clr(m, i) { const n = copyM(m); n[i >> 5] &= ~(1 << (i & 31)); return n; }
+  function empty(m) { return m[0] === 0 && m[1] === 0 && m[2] === 0 && m[3] === 0; }
+  function keyM(m) { return m[0] + "," + m[1] + "," + m[2] + "," + m[3]; }
+  function pop32(v) { v = v >>> 0; let c = 0; while (v) { c += v & 1; v >>>= 1; } return c; }
+  function countM(m) { return pop32(m[0]) + pop32(m[1]) + pop32(m[2]) + pop32(m[3]); }
+  function overlaps(a, b) { return ((a[0] & b[0]) | (a[1] & b[1]) | (a[2] & b[2]) | (a[3] & b[3])) !== 0; }
+  function setbit(arr, j) { arr[j >> 5] |= (1 << (j & 31)); }
+
+  const ABOVE = Array.from({ length: N }, function () { return [0, 0, 0, 0]; });
+  const LEFT = Array.from({ length: N }, function () { return [0, 0, 0, 0]; });
+  const RIGHT = Array.from({ length: N }, function () { return [0, 0, 0, 0]; });
   for (let i = 0; i < N; i++) {
     const t = LAYOUT[i];
     for (let j = 0; j < N; j++) {
       if (j === i) continue;
       const u = LAYOUT[j];
-      if (u.x === t.x && u.y === t.y && u.z > t.z) setb(ABL, ABH, i, j);
+      if (u.x === t.x && u.y === t.y && u.z > t.z) setbit(ABOVE[i], j);
       if (u.y === t.y && u.z === t.z) {
-        if (u.x === t.x - 1) setb(LL, LH, i, j);
-        if (u.x === t.x + 1) setb(RL, RH, i, j);
+        if (u.x === t.x - 1) setbit(LEFT[i], j);
+        if (u.x === t.x + 1) setbit(RIGHT[i], j);
       }
     }
   }
-  function has(lo, hi, i) { return i < HB ? ((lo >> i) & 1) === 1 : ((hi >> (i - HB)) & 1) === 1; }
-  function clrLo(lo, i) { return i < HB ? (lo & ~(1 << i)) : lo; }
-  function clrHi(hi, i) { return i < HB ? hi : (hi & ~(1 << (i - HB))); }
-  function isFreeLH(i, lo, hi) {
-    if (!has(lo, hi, i)) return false;
-    if ((lo & ABL[i]) !== 0 || (hi & ABH[i]) !== 0) return false;
-    const l = (lo & LL[i]) !== 0 || (hi & LH[i]) !== 0;
-    const r = (lo & RL[i]) !== 0 || (hi & RH[i]) !== 0;
+  function isFreeM(i, m) {
+    if (!has(m, i)) return false;
+    if (overlaps(m, ABOVE[i])) return false;
+    const l = overlaps(m, LEFT[i]), r = overlaps(m, RIGHT[i]);
     return !l || !r;
   }
-  function freeListLH(lo, hi) { const o = []; for (let i = 0; i < N; i++) if (isFreeLH(i, lo, hi)) o.push(i); return o; }
-  function popcount(v) { let c = 0; while (v) { c += v & 1; v >>>= 1; } return c; }
-  function countLH(lo, hi) { return popcount(lo) + popcount(hi); }
+  function freeListM(m) { const o = []; for (let i = 0; i < N; i++) if (isFreeM(i, m)) o.push(i); return o; }
+  function popcount(v) { let c = 0; v = v >>> 0; while (v) { c += v & 1; v >>>= 1; } return c; }
   function handMaskOf(h) { let m = 0; for (let k = 0; k < h.length; k++) m |= (1 << h[k]); return m; }
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+  const ALL = fullMask();
 
   /* ============================================================
    *  配牌（逆生成）・解法・ボーナス効果
+   *  福は通常の牌と同じく手持ちで2まいそろえて消す。そろったときにボーナス発動。
+   *  ソルバーは「福も通常のペア」として解けることを保証し、
+   *  ボーナスで追加で消す牌は、消しても解ける組だけを選ぶ。
    * ============================================================ */
   let deal = new Array(N).fill(0);
   const SOLUTION_HAND_CAP = 3;
 
   function generateDeal() {
-    for (let attempt = 0; attempt < 600; attempt++) {
-      /* ボーナス牌2枚：中段・上段から、たがいに離して */
-      const cand = []; for (let i = 0; i < N; i++) if (LAYOUT[i].z >= 1) cand.push(i);
+    for (let attempt = 0; attempt < 800; attempt++) {
+      const cand = [];
+      for (let i = 0; i < N; i++) if (LAYOUT[i].z >= 1) cand.push(i);
       shuffle(cand);
-      const b1 = cand[0]; let b2 = -1;
-      for (let k = 1; k < cand.length; k++) {
-        const a = LAYOUT[b1], b = LAYOUT[cand[k]];
-        if (Math.abs(a.x - b.x) + Math.abs(a.y - b.y) >= 3) { b2 = cand[k]; break; }
+      const bonusPos = [];
+      for (let k = 0; k < cand.length && bonusPos.length < BONUS_COUNT; k++) {
+        const p = cand[k], a = LAYOUT[p];
+        if (bonusPos.every(function (q) { const b = LAYOUT[q]; return Math.abs(a.x - b.x) + Math.abs(a.y - b.y) >= 2; })) bonusPos.push(p);
       }
-      if (b2 < 0) continue;
-      /* 取り順を先に決める */
-      let lo = ALL_LO, hi = ALL_HI; const order = [];
+      if (bonusPos.length < BONUS_COUNT) {
+        for (let k = 0; k < cand.length && bonusPos.length < BONUS_COUNT; k++) {
+          if (bonusPos.indexOf(cand[k]) < 0) bonusPos.push(cand[k]);
+        }
+      }
+      if (bonusPos.length < BONUS_COUNT) continue;
+      const bonusSet = {};
+      bonusPos.forEach(function (p) { bonusSet[p] = true; });
+
+      let m = fullMask(); const order = [];
       while (order.length < N) {
-        const f = freeListLH(lo, hi); if (!f.length) break;
+        const f = freeListM(m); if (!f.length) break;
         const i = f[Math.floor(Math.random() * f.length)];
-        order.push(i); lo = clrLo(lo, i); hi = clrHi(hi, i);
+        order.push(i); m = clr(m, i);
       }
       if (order.length !== N) continue;
-      /* 絵柄の枚数：5種類は6枚、3種類は4枚（合計42枚＝21組） */
-      const tp = shuffle([0, 1, 2, 3, 4, 5, 6, 7]); const counts = new Array(NT).fill(0);
-      tp.forEach(function (t, k) { counts[t] = k < 5 ? 6 : 4; });
+
+      /* 通常柄9種：3種は12枚、6種は10枚。福は4枚。合計100枚 */
+      const counts = new Array(NT).fill(0);
+      shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).forEach(function (t, k) { counts[t] = k < 3 ? 12 : 10; });
       const hand = new Set(); const d = new Array(N).fill(-1); let maxHand = 0, ok = true;
       for (let k = 0; k < N; k++) {
         const pos = order[k];
-        if (pos === b1 || pos === b2) { d[pos] = BONUS; continue; }
-        const inHand = [], fresh = [];
-        for (let t = 0; t < NT; t++) { if (counts[t] <= 0) continue; if (hand.has(t)) inHand.push(t); else fresh.push(t); }
-        const canFresh = fresh.length > 0 && hand.size < SOLUTION_HAND_CAP;
         let t = -1;
-        if (inHand.length && (!canFresh || Math.random() < 0.55)) t = inHand[Math.floor(Math.random() * inHand.length)];
-        else if (canFresh) t = fresh[Math.floor(Math.random() * fresh.length)];
-        if (t < 0) { ok = false; break; }
-        d[pos] = t; counts[t]--;
-        if (hand.has(t)) hand.delete(t); else hand.add(t);
+        if (bonusSet[pos]) {
+          t = BONUS;
+        } else {
+          const inHand = [], fresh = [];
+          for (let u = 0; u < NT; u++) { if (counts[u] <= 0) continue; if (hand.has(u)) inHand.push(u); else fresh.push(u); }
+          const canFresh = fresh.length > 0 && hand.size < SOLUTION_HAND_CAP;
+          if (inHand.length && (!canFresh || Math.random() < 0.55)) t = inHand[Math.floor(Math.random() * inHand.length)];
+          else if (canFresh) t = fresh[Math.floor(Math.random() * fresh.length)];
+          if (t < 0) { ok = false; break; }
+          counts[t]--;
+        }
+        if (t === BONUS) {
+          if (hand.has(BONUS)) hand.delete(BONUS);
+          else if (hand.size >= SOLUTION_HAND_CAP) { ok = false; break; }
+          else hand.add(BONUS);
+        } else {
+          if (hand.has(t)) hand.delete(t); else hand.add(t);
+        }
+        d[pos] = t;
         if (hand.size > maxHand) maxHand = hand.size;
       }
       if (!ok || hand.size !== 0 || maxHand > HAND_MAX || d.some(function (v) { return v < 0; })) continue;
-      /* 実際のソルバーでも、手持ち4枚以内・ボーナス込みで最後まで取れるか確認 */
       const saved = deal; deal = d;
-      const m = nextMove(ALL_LO, ALL_HI, 0, false);
+      const first = nextMove(fullMask(), 0, false);
+      const okSol = first >= 0 && solvableNow(fullMask(), 0);
       deal = saved;
-      if (m < 0) continue;
-      return { deal: d, order: order, maxHand: maxHand, bonus: [b1, b2] };
+      if (!okSol) continue;
+      return { deal: d, order: order, maxHand: maxHand, bonus: bonusPos.slice() };
     }
-    throw new Error("deal generation failed");
+    throw new Error("配牌できませんでした");
   }
 
   const memo = new Map(); let budget = 0;
@@ -298,58 +367,56 @@
     for (let k = 0; k < free.length; k++) cnt[deal[free[k]]] = (cnt[deal[free[k]]] || 0) + 1;
     return free.slice().sort(function (a, b) { return (cnt[deal[b]] - cnt[deal[a]]) || (LAYOUT[b].z - LAYOUT[a].z) || (a - b); });
   }
-  /* 解けるか？ ボーナス牌は「その牌だけを取る」動きとして扱う（取れる状態なら、先に取って損はない） */
-  function rec(lo, hi, hm) {
-    if (lo === 0 && hi === 0) return true;
-    const key = (hi * P22 + lo) * 256 + hm;
-    const m = memo.get(key); if (m !== undefined) return m;
+  function rec(m, hm) {
+    if (empty(m)) return true;
+    const key = keyM(m) + "#" + hm;
+    const cached = memo.get(key); if (cached !== undefined) return cached;
     if (budget-- <= 0) return false;
-    const free = freeListLH(lo, hi);
-    for (let k = 0; k < free.length; k++) {
-      const i = free[k];
-      if (deal[i] === BONUS) { const r = rec(clrLo(lo, i), clrHi(hi, i), hm); memo.set(key, r); return r; }
-    }
+    const free = freeListM(m);
     for (let k = 0; k < free.length; k++) {
       const i = free[k], bit = 1 << deal[i];
-      if (hm & bit) { const r = rec(clrLo(lo, i), clrHi(hi, i), hm & ~bit); memo.set(key, r); return r; }
+      if (hm & bit) { const r = rec(clr(m, i), hm & ~bit); memo.set(key, r); return r; }
     }
     if (popcount(hm) >= HAND_MAX) { memo.set(key, false); return false; }
     const ord = ordered(free);
     for (let k = 0; k < ord.length; k++) {
       const i = ord[k];
-      if (rec(clrLo(lo, i), clrHi(hi, i), hm | (1 << deal[i]))) { memo.set(key, true); return true; }
+      if (rec(clr(m, i), hm | (1 << deal[i]))) { memo.set(key, true); return true; }
     }
     memo.set(key, false); return false;
   }
-  /* 次に取る1枚（解に沿った手）。avoidBonus=true なら、ボーナス牌以外を優先 */
-  function nextMove(lo, hi, hm, avoidBonus) {
-    if (lo === 0 && hi === 0) return -1;
-    memo.clear(); budget = 900000;
-    const free = freeListLH(lo, hi);
-    if (!avoidBonus) {
-      for (let k = 0; k < free.length; k++) { const i = free[k]; if (deal[i] === BONUS) return rec(clrLo(lo, i), clrHi(hi, i), hm) ? i : -1; }
-    }
+  function nextMove(m, hm, avoidBonus) {
+    if (empty(m)) return -1;
+    memo.clear(); budget = 2000000;
+    const free = freeListM(m);
     for (let k = 0; k < free.length; k++) {
       const i = free[k], bit = 1 << deal[i];
-      if (deal[i] !== BONUS && (hm & bit)) return rec(clrLo(lo, i), clrHi(hi, i), hm & ~bit) ? i : -1;
+      if (hm & bit) {
+        if (avoidBonus && deal[i] === BONUS) continue;
+        return rec(clr(m, i), hm & ~bit) ? i : -1;
+      }
     }
     if (popcount(hm) < HAND_MAX) {
-      const ord = ordered(free.filter(function (i) { return deal[i] !== BONUS; }));
-      for (let k = 0; k < ord.length; k++) { const i = ord[k]; if (rec(clrLo(lo, i), clrHi(hi, i), hm | (1 << deal[i]))) return i; }
+      const ord = ordered(avoidBonus ? free.filter(function (i) { return deal[i] !== BONUS; }) : free);
+      for (let k = 0; k < ord.length; k++) { const i = ord[k]; if (rec(clr(m, i), hm | (1 << deal[i]))) return i; }
     }
     if (avoidBonus) {
-      for (let k = 0; k < free.length; k++) { const i = free[k]; if (deal[i] === BONUS) return rec(clrLo(lo, i), clrHi(hi, i), hm) ? i : -1; }
+      for (let k = 0; k < free.length; k++) {
+        const i = free[k], bit = 1 << deal[i];
+        if ((hm & bit) && rec(clr(m, i), hm & ~bit)) return i;
+        if (!(hm & bit) && popcount(hm) < HAND_MAX && rec(clr(m, i), hm | bit)) return i;
+      }
     }
     return -1;
   }
-  function solvableNow(lo, hi, hm) { if (lo === 0 && hi === 0) return true; memo.clear(); budget = 900000; return rec(lo, hi, hm); }
+  function solvableNow(m, hm) { if (empty(m)) return true; memo.clear(); budget = 2000000; return rec(m, hm); }
 
-  /* ボーナス牌：まわりの牌を、同じ絵柄がかならず偶数枚になるように選んで消す */
-  function unitCenter(i) { const t = LAYOUT[i]; return { x: t.x * 1.14 - t.z * 0.10, y: (t.y * 1.12 - t.z * 0.075) * 4 / 3, z: t.z }; }
-  function pickBonusSet(lo, hi, i, K) {
+  /* ボーナス：そろって消えた「福」のまわりから、同じ絵が偶数枚になるよう選んで消す */
+  function unitCenter(i) { const t = LAYOUT[i]; return { x: t.x * XS - t.z * LX, y: (t.y * YS - t.z * LY) * 4 / 3, z: t.z }; }
+  function pickBonusSet(m, i, K) {
     const ci = unitCenter(i), cand = [];
     for (let j = 0; j < N; j++) {
-      if (j === i || !has(lo, hi, j) || deal[j] === BONUS) continue;
+      if (j === i || !has(m, j) || deal[j] === BONUS) continue;
       const c = unitCenter(j), dx = c.x - ci.x, dy = c.y - ci.y, dz = (c.z - ci.z) * 0.3;
       cand.push({ j: j, d: dx * dx + dy * dy + dz * dz });
     }
@@ -361,17 +428,16 @@
     });
     return sel.map(function (s) { return s.j; });
   }
-  /* 消してもまだ解ける、いちばん大きな組を選ぶ。（ボーナス牌だけを取る形は、つねに安全） */
-  function bonusEffect(lo, hi, hm, i) {
-    const lo0 = clrLo(lo, i), hi0 = clrHi(hi, i);
-    memo.clear(); budget = 900000;
-    const baseOk = (lo0 === 0 && hi0 === 0) || rec(lo0, hi0, hm);
-    const Ks = [14, 12, 10, 8, 6, 4, 2];
-    if (!baseOk) return pickBonusSet(lo0, hi0, i, 12);
+  function bonusEffect(m, hm, i) {
+    const m0 = has(m, i) ? clr(m, i) : copyM(m);
+    memo.clear(); budget = 2000000;
+    const baseOk = empty(m0) || rec(m0, hm);
+    const Ks = [16, 14, 12, 10, 8, 6, 4, 2];
+    if (!baseOk) return pickBonusSet(m0, i, 12);
     for (let a = 0; a < Ks.length; a++) {
-      const S = pickBonusSet(lo0, hi0, i, Ks[a]); if (!S.length) break;
-      let l = lo0, h = hi0; S.forEach(function (j) { l = clrLo(l, j); h = clrHi(h, j); });
-      if ((l === 0 && h === 0) || rec(l, h, hm)) return S;
+      const S = pickBonusSet(m0, i, Ks[a]); if (!S.length) break;
+      let mm = copyM(m0); S.forEach(function (j) { mm = clr(mm, j); });
+      if (empty(mm) || rec(mm, hm)) return S;
     }
     return [];
   }
@@ -379,7 +445,8 @@
   /* ============================================================
    *  ゲーム状態
    * ============================================================ */
-  const STORE_KEY = "yasashii-shanghai-v3";
+  const STORE_KEY = "yasashii-shanghai-v4";
+  const STORE_KEY_OLD = "yasashii-shanghai-v3";
   const ITEM_IDS = ["five", "reduce", "perfect"];
   const ITEM_NAMES = { five: "5くみ けす", reduce: "てもち へらす", perfect: "ぴったり ヒント" };
   const canvas = document.getElementById("cv");
@@ -388,10 +455,10 @@
   const el = {
     title: $("title"), play: $("play"), menu: $("menu"), clear: $("clear"), over: $("over"),
     remain: $("remain"), streak: $("streak"), msg: $("msg"), sound: $("btn-sound"), samples: $("samples"),
-    undo: $("btn-undo"), cont: $("btn-continue"), start: $("btn-start"), items: $("items"), overText: $("over-text")
+    cont: $("btn-continue"), start: $("btn-start"), items: $("items"), overText: $("over-text")
   };
 
-  let aLo = ALL_LO, aHi = ALL_HI, hand = [], streak = 0, history = [], over = false, overKind = "";
+  let alive = fullMask(), hand = [], streak = 0, history = [], over = false, overKind = "";
   let hintTile = -1, hintSlot = -1, strongHint = false, anim = null, cel = null, banner = null, auto = null;
   let raf = 0, slowTimer = 0, idleTimer = 0, clearTimer = 0;
   let free = [], matchSet = {};
@@ -400,45 +467,63 @@
   let stats = { clears: 0, bestStreak: 0 };
   let items = { five: 1, reduce: 1, perfect: 1 }, bag = [];
   let pinchOn = false, pinchAmt = 0, pinchShake = 0, lastFrame = 0;
-  let screenName = "title", savedGame = null;
+  let screenName = "title", savedGame = null, menuOpen = false;
 
+  function closeMenu() {
+    menuOpen = false;
+    el.menu.classList.add("hidden");
+    el.menu.setAttribute("aria-hidden", "true");
+  }
+  function openMenu() {
+    if (screenName !== "play" || over || busy()) return;
+    menuOpen = true;
+    el.sound.textContent = soundOn ? "おと　あり" : "おと　なし";
+    el.menu.classList.remove("hidden");
+    el.menu.setAttribute("aria-hidden", "false");
+  }
   function show(name) {
+    closeMenu();
     screenName = name;
     el.title.classList.toggle("hidden", name !== "title");
     el.play.classList.toggle("hidden", name !== "play");
-    el.menu.classList.toggle("hidden", name !== "menu");
     el.clear.classList.toggle("hidden", name !== "clear");
-    if (name !== "play" && name !== "menu") el.over.classList.add("hidden");
+    if (name !== "play") el.over.classList.add("hidden");
     if (name !== "clear") fxStop();
   }
   function setMsg(t) { el.msg.textContent = t || ""; }
 
   /* ---------- localStorage（失敗しても遊べる） ---------- */
-  function lsGet() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) { return null; } }
+  function lsGetKey(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function lsGet() { return lsGetKey(STORE_KEY); }
   function lsSet(o) { try { localStorage.setItem(STORE_KEY, JSON.stringify(o)); } catch (e) {} }
-  function snapOf() { return { lo: aLo, hi: aHi, hand: hand.slice(), streak: streak }; }
+  function maskOf(s) {
+    if (s && Array.isArray(s.mask) && s.mask.length === WORDS) return [s.mask[0] | 0, s.mask[1] | 0, s.mask[2] | 0, s.mask[3] | 0];
+    return fullMask();
+  }
+  function snapOf() { return { mask: copyM(alive), hand: hand.slice(), streak: streak }; }
   function saveAll(clearGame) {
     if (QUIET) return;
     const prev = lsGet() || {};
-    const o = { v: 3, soundOn: soundOn, stats: stats, items: items, bag: bag, game: null };
-    if (!clearGame && (aLo !== 0 || aHi !== 0) && !over) {
-      o.game = { deal: deal.slice(), lo: aLo, hi: aHi, hand: hand.slice(), streak: streak, history: history.slice(-60) };
+    const o = { v: 4, soundOn: soundOn, stats: stats, items: items, bag: bag, game: null };
+    if (!clearGame && !empty(alive) && !over) {
+      o.game = { deal: deal.slice(), mask: copyM(alive), hand: hand.slice(), streak: streak, history: history.slice(-60) };
     } else if (!clearGame && prev.game && over) { o.game = prev.game; }
     lsSet(o);
   }
   function validGame(g) {
     return g && Array.isArray(g.deal) && g.deal.length === N && Array.isArray(g.hand) && g.hand.length <= HAND_MAX &&
-      typeof g.lo === "number" && typeof g.hi === "number" && (g.lo !== 0 || g.hi !== 0) && Array.isArray(g.history) &&
-      g.deal.every(function (v) { return v >= 0 && v <= BONUS; }) && g.deal.filter(function (v) { return v === BONUS; }).length === 2;
+      Array.isArray(g.mask) && g.mask.length === WORDS && !empty(maskOf(g)) && Array.isArray(g.history) &&
+      g.deal.every(function (v) { return v >= 0 && v <= BONUS; }) && g.deal.filter(function (v) { return v === BONUS; }).length === BONUS_COUNT;
   }
   function loadStore() {
-    const o = lsGet();
-    if (o && o.v === 3) {
+    let o = lsGet();
+    if (!o) o = lsGetKey(STORE_KEY_OLD);
+    if (o && (o.v === 4 || o.v === 3)) {
       soundOn = o.soundOn !== false;
       if (o.stats) stats = { clears: o.stats.clears | 0, bestStreak: o.stats.bestStreak | 0 };
       if (o.items) items = { five: Math.max(0, o.items.five | 0), reduce: Math.max(0, o.items.reduce | 0), perfect: Math.max(0, o.items.perfect | 0) };
       if (Array.isArray(o.bag)) bag = o.bag.filter(function (x) { return ITEM_IDS.indexOf(x) >= 0; });
-      return validGame(o.game) ? o.game : null;
+      return (o.v === 4 && validGame(o.game)) ? o.game : null;
     }
     return null;
   }
@@ -448,23 +533,23 @@
     free = new Array(N).fill(false); matchSet = {};
     const hm = handMaskOf(hand);
     for (let i = 0; i < N; i++) {
-      if (isFreeLH(i, aLo, aHi)) { free[i] = true; if (deal[i] !== BONUS && (hm & (1 << deal[i]))) matchSet[i] = true; }
+      if (isFreeM(i, alive)) { free[i] = true; if (hm & (1 << deal[i])) matchSet[i] = true; }
     }
   }
-  function aliveCount() { return countLH(aLo, aHi); }
-  function aliveEmpty() { return aLo === 0 && aHi === 0; }
+  function aliveCount() { return countM(alive); }
+  function aliveEmpty() { return empty(alive); }
   function busy() { return !!anim || !!auto; }
   function updateHUD() {
     el.remain.textContent = "のこり " + (aliveCount() + hand.length);
-    el.undo.disabled = history.length === 0 || busy() || over;
     el.streak.textContent = streak >= 2 ? ("れんぞく " + streak) : "";
     ITEM_IDS.forEach(function (id) {
       const b = $("it-" + id); b.querySelector(".badge").textContent = String(items[id]);
       b.classList.toggle("zero", items[id] === 0);
-      b.disabled = items[id] === 0 || busy() || over;
+      b.disabled = items[id] === 0 || busy() || over || menuOpen;
     });
-    el.items.classList.toggle("glow", pinchOn && !over);
-    $("btn-hint").disabled = busy() || over;
+    el.items.classList.toggle("glow", pinchOn && !over && !menuOpen);
+    $("btn-hint").disabled = busy() || over || menuOpen;
+    $("btn-menu").disabled = over || screenName !== "play";
   }
   function idleMsg() {
     if (hand.length >= HAND_MAX) return "手持ちがいっぱいです。手持ちと同じ絵の牌を えらびましょう";
@@ -475,18 +560,18 @@
 
   function resetStateFlags() {
     over = false; overKind = ""; hintTile = -1; hintSlot = -1; strongHint = false; anim = null; cel = null; banner = null; auto = null;
-    el.over.classList.add("hidden");
+    el.over.classList.add("hidden"); closeMenu();
   }
   function startGame(reuse) {
     if (!reuse) { deal = generateDeal().deal; }
-    aLo = ALL_LO; aHi = ALL_HI; hand = []; streak = 0; history = [];
+    alive = fullMask(); hand = []; streak = 0; history = [];
     resetStateFlags(); pinchOn = false; pinchAmt = 0;
     recompute(); updateHUD(); setMsg(idleMsg());
     show("play"); layoutBoard(); render(); resetIdle(); saveAll(false);
   }
   function restoreGame(g) {
-    deal = g.deal.slice(); aLo = g.lo | 0; aHi = g.hi | 0; hand = g.hand.slice(); streak = g.streak | 0;
-    history = g.history.map(function (h) { return { lo: h.lo | 0, hi: h.hi | 0, hand: h.hand.slice(), streak: h.streak | 0 }; });
+    deal = g.deal.slice(); alive = maskOf(g); hand = g.hand.slice(); streak = g.streak | 0;
+    history = (g.history || []).map(function (h) { return { mask: maskOf(h), hand: h.hand.slice(), streak: h.streak | 0 }; });
     resetStateFlags(); pinchOn = hand.length >= 3; pinchAmt = pinchOn ? 1 : 0;
     recompute(); updateHUD(); setMsg(idleMsg());
     show("play"); layoutBoard(); render(); resetIdle();
@@ -496,33 +581,30 @@
   function rectOf(i) { const r = tileRect(i); return { x: r.x, y: r.y, w: r.w, h: r.h, z: r.z }; }
   function applyTap(i, opts) {
     opts = opts || {};
-    const t = deal[i], prevLo = aLo, prevHi = aHi, streakBefore = streak;
+    const t = deal[i], prev = copyM(alive), streakBefore = streak;
     const info = { tile: i, type: t, matched: false, over: false, missed: false, bonus: false, handBefore: hand.slice(),
       partnerSlot: -1, slot: hand.length, from: rectOf(i), removed: [], quiet: !!opts.quiet };
     if (opts.record !== false) history.push(snapOf());
     const hm = handMaskOf(hand);
-    if (t === BONUS) {
-      const S = bonusEffect(aLo, aHi, hm, i);
-      info.bonus = true;
-      S.forEach(function (j) { info.removed.push({ tile: j, type: deal[j], from: rectOf(j) }); });
-      aLo = clrLo(aLo, i); aHi = clrHi(aHi, i);
-      S.forEach(function (j) { aLo = clrLo(aLo, j); aHi = clrHi(aHi, j); });
+    const pidx = hand.indexOf(t);
+    if (pidx < 0) {
+      for (let j = 0; j < N; j++) {
+        if (j !== i && isFreeM(j, prev) && (hm & (1 << deal[j]))) { info.missed = true; break; }
+      }
+    }
+    alive = clr(alive, i);
+    if (pidx >= 0) {
+      info.matched = true; info.partnerSlot = pidx; hand.splice(pidx, 1); streak++;
+      if (streak > stats.bestStreak) stats.bestStreak = streak;
+      if (t === BONUS) {
+        info.bonus = true;
+        const S = bonusEffect(prev, handMaskOf(hand), i);
+        S.forEach(function (j) { info.removed.push({ tile: j, type: deal[j], from: rectOf(j) }); alive = clr(alive, j); });
+      }
+    } else if (hand.length >= HAND_MAX) {
+      info.over = true; over = true; overKind = "fifth"; streak = 0;
     } else {
-      const pidx = hand.indexOf(t);
-      if (pidx < 0) {
-        for (let j = 0; j < N; j++) {
-          if (j !== i && deal[j] !== BONUS && isFreeLH(j, prevLo, prevHi) && (hm & (1 << deal[j]))) { info.missed = true; break; }
-        }
-      }
-      aLo = clrLo(aLo, i); aHi = clrHi(aHi, i);
-      if (pidx >= 0) {
-        info.matched = true; info.partnerSlot = pidx; hand.splice(pidx, 1); streak++;
-        if (streak > stats.bestStreak) stats.bestStreak = streak;
-      } else if (hand.length >= HAND_MAX) {
-        info.over = true; over = true; overKind = "fifth"; streak = 0;
-      } else {
-        hand.push(t); if (info.missed) streak = 0;
-      }
+      hand.push(t); if (info.missed) streak = 0;
     }
     if (opts.keepStreak) streak = streakBefore;
     info.streak = streak;
@@ -532,14 +614,13 @@
 
   function onTapTile(i, opts) {
     opts = opts || {};
-    if (!opts.auto && (busy() || over || screenName !== "play")) return false;
+    if (!opts.auto && (busy() || over || menuOpen || screenName !== "play")) return false;
     if (i < 0) return false;
     if (!opts.force && !free[i]) { setMsg("その牌はまだ取れません（上にのっている、または左右がふさがっています）"); sndNo(); render(); return false; }
     hintTile = -1; hintSlot = -1; strongHint = false; resetIdle();
     const info = applyTap(i, opts);
     updateHUD();
-    if (info.bonus) { sndBonus(); startPhase("burst", info, 1000); }
-    else { sndTake(); startPhase("fly", info, 280); }
+    sndTake(); startPhase("fly", info, 280);
     return true;
   }
 
@@ -558,29 +639,31 @@
         startPhase("pop", info, 440);
       } else if (info.over) { sndNo(); startPhase("shake", info, 560); }
       else finalize(info);
-    } else if (phase === "pop") finalize(info);
-    else if (phase === "burst") {
+    } else if (phase === "pop") {
+      if (info.bonus) { sndBonus(); startPhase("burst", info, 1200); }
+      else finalize(info);
+    } else if (phase === "burst") {
       if (!info.quiet) makeCel("ボーナス！", 3);
       finalize(info);
     } else if (phase === "shake") showOver(info.stuck ? "stuck" : "fifth");
   }
   function showOver(kind) {
     over = true; overKind = kind; streak = 0; banner = null; cel = null;
+    closeMenu();
     el.overText.innerHTML = kind === "stuck"
       ? "手持ちが4まいそろって、もう入れられません。<br>だいじょうぶ。どちらかを えらんでください。"
       : "手持ちがいっぱいになりました。<br>だいじょうぶ。どちらかを えらんでください。";
     el.over.classList.remove("hidden"); setMsg(""); updateHUD(); render();
   }
-  /* 手持ち4枚で、手持ちとそろう牌もボーナス牌も取れない（詰み） */
+  /* 手持ち4枚で、手持ちとそろう牌が取れない（詰み） */
   function isStuck() {
     if (hand.length < HAND_MAX || aliveEmpty()) return false;
-    for (let i = 0; i < N; i++) { if (free[i] && (deal[i] === BONUS || matchSet[i])) return false; }
+    for (let i = 0; i < N; i++) { if (free[i] && matchSet[i]) return false; }
     return true;
   }
   function finalize(info) {
     updateHUD();
     if (aliveEmpty() && hand.length === 0) { onCleared(); return; }
-    /* ピンチ（手持ち3枚）の演出 */
     const nowPinch = hand.length >= 3;
     if (nowPinch && !pinchOn && !auto) { pinchOn = true; startPinch(); }
     else if (!nowPinch) { pinchOn = false; }
@@ -588,7 +671,7 @@
     if (isStuck() && !auto) {
       sndNo(); startPhase("shake", { stuck: true, handBefore: hand.slice(), type: -1 }, 620); return;
     }
-    if (info.bonus) setMsg("ボーナス！ まわりの牌が、まとめて消えました");
+    if (info.bonus) setMsg("ボーナス！ 福がそろって、まわりの牌がまとめて消えました");
     else if (info.matched) setMsg("そろいました！"); else setMsg(idleMsg());
     if (auto) { afterAutoStep(info); return; }
     updateHUD(); saveAll(false); render();
@@ -600,9 +683,9 @@
     sndPinch(); kick();
   }
 
-  /* ---------- もどる / 2手前に戻る / 最初から ---------- */
+  /* ---------- 2手前に戻る / 最初から（ゲーム画面の「もどる」は置かない） ---------- */
   function restoreSnap(s) {
-    aLo = s.lo; aHi = s.hi; hand = s.hand.slice(); streak = 0;
+    alive = maskOf(s); hand = s.hand.slice(); streak = 0;
     resetStateFlags();
     pinchOn = hand.length >= 3; pinchAmt = pinchOn ? 0.8 : 0;
     recompute(); updateHUD(); render(); resetIdle();
@@ -618,25 +701,25 @@
     const n = history.length;
     if (n >= 2) { const s = history[n - 2]; history.length = n - 2; restoreSnap(s); }
     else if (n === 1) { const s = history[0]; history.length = 0; restoreSnap(s); }
-    else { restoreSnap({ lo: ALL_LO, hi: ALL_HI, hand: [], streak: 0 }); }
+    else { restoreSnap({ mask: fullMask(), hand: [], streak: 0 }); }
     streak = 0; updateHUD(); setMsg("2手前にもどしました。ゆっくりどうぞ"); saveAll(false);
   }
   function restartAll() {
     if (!over) return;
-    history = []; restoreSnap({ lo: ALL_LO, hi: ALL_HI, hand: [], streak: 0 });
+    history = []; restoreSnap({ mask: fullMask(), hand: [], streak: 0 });
     streak = 0; updateHUD(); setMsg("最初からはじめます。ゆっくりどうぞ"); saveAll(false);
   }
 
   /* ---------- ヒント ---------- */
   function hint() {
-    if (busy() || over || aliveEmpty()) return;
-    const m = nextMove(aLo, aHi, handMaskOf(hand), false);
+    if (busy() || over || menuOpen || aliveEmpty()) return;
+    const m = nextMove(alive, handMaskOf(hand), false);
     hintSlot = -1; strongHint = false;
-    if (m >= 0) { hintTile = m; setMsg(deal[m] === BONUS ? "光っている「福」の牌をタッチすると、まわりが一気に片づきます" : "光っている牌をタッチしてください"); sndSelect(); }
+    if (m >= 0) { hintTile = m; setMsg(deal[m] === BONUS ? "光っている「福」を2まいそろえると、まわりが一気に片づきます" : "光っている牌をタッチしてください"); sndSelect(); }
     else {
       let f = -1; for (let i = 0; i < N; i++) if (matchSet[i]) { f = i; break; }
       if (f >= 0) { hintTile = f; setMsg("光っている牌をタッチしてください"); }
-      else { hintTile = -1; setMsg("ここからは むずかしいかもしれません。「もどる」を押してみましょう"); }
+      else { hintTile = -1; setMsg("ここからは むずかしいかもしれません。道具を つかってみましょう"); }
     }
     resetIdle(); render();
   }
@@ -654,11 +737,11 @@
   }
   function hasFreePartner(t) { for (let i = 0; i < N; i++) if (free[i] && deal[i] === t) return true; return false; }
   function useItem(id) {
-    if (busy() || over || screenName !== "play") return false;
+    if (busy() || over || menuOpen || screenName !== "play") return false;
     if (!items[id]) { setMsg("この道具は もうありません"); return false; }
     const hm = handMaskOf(hand);
     if (id === "five") {
-      if (nextMove(aLo, aHi, hm, true) < 0) { setMsg("いまは つかえません"); return false; }
+      if (nextMove(alive, hm, true) < 0) { setMsg("いまは つかえません"); return false; }
       items.five--; history.push(snapOf());
       auto = { pairs: 0, target: 5, streak0: streak };
       hintTile = -1; hintSlot = -1; setMsg("おまかせで 5くみ そろえます"); sndSelect();
@@ -678,7 +761,7 @@
         const cands = []; for (let i = 0; i < N; i++) if (matchSet[i] && deal[i] === hand[k]) cands.push(i);
         if (cands.length) { tile = cands[0]; slot = k; }
       }
-      if (tile < 0) { tile = nextMove(aLo, aHi, hm, true); if (tile < 0) tile = nextMove(aLo, aHi, hm, false); }
+      if (tile < 0) { tile = nextMove(alive, hm, true); if (tile < 0) tile = nextMove(alive, hm, false); }
       if (tile < 0) { setMsg("いまは つかえません"); return false; }
       items.perfect--; hintTile = tile; hintSlot = slot; strongHint = true;
       setMsg(slot >= 0 ? "光っている 2まいが、ぴったりです" : "光っている牌が、いちばんよい牌です");
@@ -694,13 +777,13 @@
     for (let a = 0; a < ord.length; a++) {
       const k = ord[a], t = hand[k];
       const cands = [];
-      for (let i = 0; i < N; i++) if (has(aLo, aHi, i) && deal[i] === t) cands.push(i);
+      for (let i = 0; i < N; i++) if (has(alive, i) && deal[i] === t) cands.push(i);
       cands.sort(function (x, y) { return ((free[y] ? 1 : 0) - (free[x] ? 1 : 0)) || (LAYOUT[y].z - LAYOUT[x].z) || (x - y); });
       if (!cands.length) continue;
       if (!fallback) fallback = { tile: cands[0], slot: k };
       for (let c = 0; c < cands.length; c++) {
-        const j = cands[c]; const lo = clrLo(aLo, j), hi = clrHi(aHi, j);
-        if (solvableNow(lo, hi, hm & ~(1 << t))) return { tile: j, slot: k };
+        const j = cands[c]; const mm = clr(alive, j);
+        if (solvableNow(mm, hm & ~(1 << t))) return { tile: j, slot: k };
       }
     }
     return fallback;
@@ -708,7 +791,7 @@
   function autoStep() {
     if (!auto) return;
     if ((aliveEmpty() && hand.length === 0) || auto.pairs >= auto.target) { endAuto(); return; }
-    const m = nextMove(aLo, aHi, handMaskOf(hand), true);
+    const m = nextMove(alive, handMaskOf(hand), true);
     if (m < 0) { endAuto(); return; }
     onTapTile(m, { auto: true, record: false, keepStreak: true, quiet: true });
   }
@@ -804,7 +887,7 @@
     switch (id) {
       case "chun": icoChun(c); break; case "hatsu": icoHatsu(c); break; case "haku": icoHaku(c); break;
       case "ichiman": icoIchiman(c); break; case "botan": icoBotan(c, color); break; case "tohro": icoTohro(c, color); break;
-      case "sensu": icoSensu(c, color); break; case "take": icoTake(c, color); break; case "fuku": icoFuku(c); break;
+      case "sensu": icoSensu(c, color); break; case "take": icoTake(c, color); break; case "kotobuki": icoKotobuki(c); break; case "fuku": icoFuku(c); break;
     }
     c.restore();
   }
@@ -855,6 +938,11 @@
     });
     c.save(); c.translate(20, 40); c.rotate(Math.PI - 0.5); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(14, -12, 26, 0); c.quadraticCurveTo(14, 9, 0, 0); c.fill(); c.restore();
   }
+  function icoKotobuki(c) {
+    c.font = "900 92px " + SERIF; c.textAlign = "center"; c.textBaseline = "middle";
+    c.lineWidth = 5; c.strokeStyle = "#7A2200"; c.strokeText("寿", 50, 54);
+    c.lineWidth = 2; c.strokeStyle = "#7A2200"; c.fillStyle = "#E05A00"; c.fillText("寿", 50, 54); c.strokeText("寿", 50, 54);
+  }
   function icoFuku(c) {
     c.font = "900 92px " + SERIF; c.textAlign = "center"; c.textBaseline = "middle";
     c.lineWidth = 7; c.strokeStyle = "#FFF0B0"; c.strokeText("福", 50, 54);
@@ -876,16 +964,16 @@
     o = o || {};
     const z = o.z || 0, typ = TYPES[tIdx], bonus = tIdx === BONUS;
     const r = Math.min(w, h) * 0.13;
-    const thick = w * (0.075 + 0.02 * z), sdx = thick * 0.55, sdy = thick;
+    const thick = w * (0.085 + 0.04 * z), sdx = thick * 0.58, sdy = thick;
     const tm = (o.t || 0) / 1000;
     c.save();
     if (o.alpha != null) c.globalAlpha = o.alpha;
     if (o.scale && o.scale !== 1) { const mx = x + w / 2, my = y + h / 2; c.translate(mx, my); c.scale(o.scale, o.scale); c.translate(-mx, -my); }
     /* 影：上の段ほど大きく・濃く・遠くへ */
     c.save();
-    c.shadowColor = "rgba(0,0,0," + (0.34 + 0.08 * z) + ")";
-    c.shadowBlur = w * (0.05 + 0.05 * z);
-    c.shadowOffsetX = w * (0.03 + 0.035 * z); c.shadowOffsetY = w * (0.06 + 0.05 * z);
+    c.shadowColor = "rgba(0,0,0," + (0.36 + 0.10 * z) + ")";
+    c.shadowBlur = w * (0.05 + 0.06 * z);
+    c.shadowOffsetX = w * (0.035 + 0.04 * z); c.shadowOffsetY = w * (0.07 + 0.055 * z);
     c.fillStyle = "#000"; rrPath(c, x + sdx, y + sdy, w, h, r); c.fill();
     c.restore();
     if (bonus) {   /* ボーナス牌のまわりのやさしい光 */
@@ -943,22 +1031,23 @@
     const wrap = $("board-wrap").getBoundingClientRect();
     dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     canvas.width = Math.max(1, Math.floor(wrap.width * dpr)); canvas.height = Math.max(1, Math.floor(wrap.height * dpr));
-    const W = canvas.width, H = canvas.height, pad = Math.round(Math.min(W, H) * 0.022);
-    const cellK = 1.3;
-    const tth = Math.min(H * 0.175, ((W - 2 * pad) / (4 * cellK)) * 4 / 3);
-    const ttw = tth * 3 / 4, trayH = tth * 1.34;
-    const tray = { x: pad, y: H - pad - trayH, w: W - 2 * pad, h: trayH, tw: ttw, th: tth, cell: ttw * cellK };
-    const B = { x: pad, y: pad, w: W - 2 * pad, h: tray.y - 2 * pad };
-    const cols = 7, rows = 4, XS = 1.14, YS = 1.12, LX = 0.10, LY = 0.075;
+    const W = canvas.width, H = canvas.height, pad = Math.round(Math.min(W, H) * 0.018);
+    const cellK = 1.28;
+    /* 手持ちトレイは上部。盤面（100枚）に十分な高さを残す */
+    const tth = Math.min(H * 0.145, ((W - 2 * pad) / (4 * cellK)) * 4 / 3);
+    const ttw = tth * 3 / 4, trayH = tth * 1.30;
+    const tray = { x: pad, y: pad, w: W - 2 * pad, h: trayH, tw: ttw, th: tth, cell: ttw * cellK };
+    const B = { x: pad, y: tray.y + tray.h + pad, w: W - 2 * pad, h: H - (tray.y + tray.h + pad) - pad };
     function fit(tw) {
       const th = tw * 4 / 3;
       return { tw: tw, th: th, xs: tw * XS, ys: th * YS, lx: tw * LX, ly: th * LY,
-        gw: tw * XS * (cols - 1) + tw + tw * 0.10, gh: th * YS * (rows - 1) + th + tw * 0.13 + th * LY * 2 };
+        gw: tw * XS * (COLS - 1) + tw + tw * LX * 2, gh: th * YS * (ROWS - 1) + th + tw * 0.16 + th * LY * 2 };
     }
-    let m = fit(B.w / (XS * (cols - 1) + 1 + 0.10));
-    if (m.gh > B.h) { const per = (YS * (rows - 1) + 1 + LY * 2) * 4 / 3 + 0.13; m = fit(B.h / per); }
-    metrics = { W: W, H: H, pad: pad, board: B, tray: tray, m: m, ox: B.x + (B.w - m.gw) / 2, oy: B.y + (B.h - m.gh) / 2 + m.ly * 2 };
+    let m = fit(B.w / (XS * (COLS - 1) + 1 + LX * 2));
+    if (m.gh > B.h) { const per = (YS * (ROWS - 1) + 1 + LY * 2) * 4 / 3 + 0.16; m = fit(B.h / per); }
+    metrics = { W: W, H: H, pad: pad, board: B, tray: tray, m: m, ox: B.x + (B.w - m.gw) / 2 + m.lx, oy: B.y + (B.h - m.gh) / 2 + m.ly * 2 };
   }
+
   function tileRect(i) {
     const t = LAYOUT[i], M = metrics, m = M.m;
     return { x: M.ox + t.x * m.xs - t.z * m.lx, y: M.oy + t.y * m.ys - t.z * m.ly, w: m.tw, h: m.th, z: t.z };
@@ -1105,22 +1194,28 @@
     if (!metrics || (screenName !== "play" && screenName !== "menu")) return;
     const c = ctx, W = canvas.width, H = canvas.height;
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
+    const pending = (anim && anim.info && anim.info.removed && anim.phase !== "burst") ? anim.info.removed : [];
     const order = [];
-    for (let i = 0; i < N; i++) if (has(aLo, aHi, i)) order.push(i);
+    for (let i = 0; i < N; i++) if (has(alive, i)) order.push(i);
+    pending.forEach(function (r) { if (order.indexOf(r.tile) < 0) order.push(r.tile); });
     order.sort(function (a, b) { const A = LAYOUT[a], B = LAYOUT[b]; return (A.z - B.z) || (A.y - B.y) || (A.x - B.x); });
     const pulse = (Math.sin(now / 330) + 1) / 2;
+    const pendingSet = {};
+    pending.forEach(function (r) { pendingSet[r.tile] = true; });
     for (let k = 0; k < order.length; k++) {
       const i = order[k], r = tileRect(i);
       drawTile(c, deal[i], r.x, r.y, r.w, r.h, {
-        z: r.z, free: !!free[i], match: !!matchSet[i] && !anim && !over && !auto, hint: (i === hintTile) ? pulse : null, strong: strongHint && i === hintTile, t: now
+        z: r.z, free: !!free[i] && !pendingSet[i], match: !!matchSet[i] && !anim && !over && !auto && !pendingSet[i],
+        hint: (i === hintTile) ? pulse : null, strong: strongHint && i === hintTile, t: now,
+        glow: pendingSet[i] ? 0.7 : 0
       });
     }
     /* ピンチ：画面のまわりをほんの少し暗く、赤みをそえる */
     if (pinchAmt > 0.01) {
-      const T = metrics.tray, a = pinchAmt;
-      c.save(); c.beginPath(); c.rect(0, 0, W, T.y - metrics.pad * 0.5); c.clip();
+      const T = metrics.tray, a = pinchAmt, top = T.y + T.h + metrics.pad * 0.4;
+      c.save(); c.beginPath(); c.rect(0, top, W, H - top); c.clip();
       c.fillStyle = "rgba(20,0,0," + (0.14 * a) + ")"; c.fillRect(0, 0, W, H);
-      const g = c.createRadialGradient(W / 2, T.y * 0.5, Math.min(W, T.y) * 0.3, W / 2, T.y * 0.5, Math.max(W, T.y) * 0.75);
+      const g = c.createRadialGradient(W / 2, top + (H - top) * 0.5, Math.min(W, H - top) * 0.3, W / 2, top + (H - top) * 0.5, Math.max(W, H - top) * 0.75);
       g.addColorStop(0, "rgba(120,20,0,0)"); g.addColorStop(1, "rgba(120,20,0," + (0.42 * a) + ")");
       c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
     }
@@ -1140,7 +1235,7 @@
     pinchAmt += (target - pinchAmt) * Math.min(1, dt * 4.5); if (Math.abs(target - pinchAmt) < 0.01) pinchAmt = target;
   }
   function needFrame() { return !!(anim || cel || banner || hintTile >= 0 || Math.abs(pinchTarget() - pinchAmt) > 0.01 || (pinchShake && performance.now() - pinchShake < 900)); }
-  function bonusAlive() { for (let i = 0; i < N; i++) if (deal[i] === BONUS && has(aLo, aHi, i)) return true; return false; }
+  function bonusAlive() { for (let i = 0; i < N; i++) if (deal[i] === BONUS && has(alive, i)) return true; return false; }
   function frame(now) {
     raf = 0; step(now); draw(now); lastFrame = now;
     if (needFrame()) raf = requestAnimationFrame(frame);
@@ -1179,7 +1274,7 @@
     const U = Math.min(fx.w, fx.h) / 800;
     const cols = ["#D4202C", "#F2C14E", "#FFF3D6", "#E8604A", "#FFD866", "#FF8FB8"];
     fx.conf = []; for (let k = 0; k < 110; k++) fx.conf.push({ x: Math.random() * fx.w, y0: Math.random() * (fx.h + 80), vy: (50 + Math.random() * 80) * U, sw: 1 + Math.random() * 2, amp: (10 + Math.random() * 30) * U, ph: Math.random() * 6.28, w: (7 + Math.random() * 8) * U, h: (12 + Math.random() * 10) * U, vr: (Math.random() - 0.5) * 3, flip: 2 + Math.random() * 4, color: cols[k % cols.length] });
-    fx.floats = []; for (let k = 0; k < 9; k++) fx.floats.push({ type: k === 8 ? BONUS : k % NT, x: (0.08 + 0.84 * ((k * 0.37) % 1)) * fx.w, y0: Math.random() * fx.h, vy: (28 + Math.random() * 30) * U, amp: (14 + Math.random() * 22) * U, sw: 0.5 + Math.random() * 0.8, ph: Math.random() * 6.28, s: (74 + Math.random() * 30) * U, rot: 0.25 + Math.random() * 0.25 });
+    fx.floats = []; for (let k = 0; k < 10; k++) fx.floats.push({ type: k === 9 ? BONUS : k % NT, x: (0.08 + 0.84 * ((k * 0.37) % 1)) * fx.w, y0: Math.random() * fx.h, vy: (28 + Math.random() * 30) * U, amp: (14 + Math.random() * 22) * U, sw: 0.5 + Math.random() * 0.8, ph: Math.random() * 6.28, s: (74 + Math.random() * 30) * U, rot: 0.25 + Math.random() * 0.25 });
     const pal = [["#FFD866", "#FFF3D6"], ["#FF6A5A", "#FFD0A0"], ["#FFE08A", "#FF9AC0"], ["#FFFFFF", "#F2C14E"]];
     fx.bursts = []; let tt = 0.5;
     for (let k = 0; k < 400; k++) { fx.bursts.push({ t: tt, x: (0.15 + Math.random() * 0.7) * fx.w, y: (0.12 + Math.random() * 0.4) * fx.h, hue: pal[k % 4], n: 44 + Math.floor(Math.random() * 18), sp: (150 + Math.random() * 120) * U }); tt += 0.85 + Math.random() * 0.7; }
@@ -1234,7 +1329,7 @@
     const x = (cssX - r.left) * (canvas.width / r.width), y = (cssY - r.top) * (canvas.height / r.height);
     let best = -1, bz = -1;
     for (let i = 0; i < N; i++) {
-      if (!has(aLo, aHi, i)) continue;
+      if (!has(alive, i)) continue;
       const q = tileRect(i), z = LAYOUT[i].z;
       if (x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h && z >= bz) { best = i; bz = z; }
     }
@@ -1256,10 +1351,10 @@
   $("btn-start").addEventListener("click", function () { ensureAudio(); savedGame = null; startGame(false); });
   $("btn-continue").addEventListener("click", function () { ensureAudio(); if (validGame(savedGame)) restoreGame(savedGame); else startGame(false); });
   $("btn-hint").addEventListener("click", function () { ensureAudio(); hint(); });
-  $("btn-undo").addEventListener("click", undo);
   ITEM_IDS.forEach(function (id) { $("it-" + id).addEventListener("click", function () { ensureAudio(); useItem(id); }); });
-  $("btn-menu").addEventListener("click", function () { show("menu"); el.sound.textContent = soundOn ? "おと　あり" : "おと　なし"; });
-  $("btn-resume").addEventListener("click", function () { show("play"); layoutBoard(); render(); resetIdle(); if (over) el.over.classList.remove("hidden"); });
+  $("btn-menu").addEventListener("click", function () { ensureAudio(); if (menuOpen) closeMenu(); else openMenu(); });
+  $("btn-resume").addEventListener("click", function () { closeMenu(); render(); resetIdle(); });
+  el.menu.addEventListener("click", function (ev) { if (ev.target === el.menu) closeMenu(); });
   $("btn-restart").addEventListener("click", function () { startGame(true); });
   $("btn-new").addEventListener("click", function () { startGame(false); });
   $("btn-sound").addEventListener("click", function () {
@@ -1282,7 +1377,7 @@
 
   function drawSamples() {
     el.samples.innerHTML = "";
-    [0, 8, 4].forEach(function (idx) {
+    [0, 9, 8].forEach(function (idx) {
       const c = document.createElement("canvas"), w = 92, h = 123;
       c.width = (w + 14) * 2; c.height = (h + 14) * 2; c.style.width = (w + 14) + "px"; c.style.height = (h + 14) + "px";
       const cx = c.getContext("2d"); cx.scale(2, 2); drawTile(cx, idx, 3, 3, w, h, { z: 2, free: true, t: 600 });
@@ -1295,18 +1390,21 @@
    * ============================================================ */
   window.__yasa = {
     N: N, NT: NT, BONUS: BONUS, TYPES: TYPES,
-    state: function () { return { lo: aLo, hi: aHi, alive: aliveCount(), hand: hand.slice(), streak: streak, over: over, overKind: overKind, hist: history.length, busy: busy(), screen: screenName, hintTile: hintTile, celText: cel && cel.text, deal: deal.slice(), pinchOn: pinchOn, pinchAmt: pinchAmt, banner: banner && banner.text, auto: !!auto }; },
-    snapshotHistory: function () { return history.map(function (h) { return { lo: h.lo, hi: h.hi, hand: h.hand.slice(), streak: h.streak }; }); },
+    state: function () { return { mask: copyM(alive), alive: aliveCount(), hand: hand.slice(), streak: streak, over: over, overKind: overKind, hist: history.length, busy: busy(), screen: screenName, hintTile: hintTile, celText: cel && cel.text, deal: deal.slice(), pinchOn: pinchOn, pinchAmt: pinchAmt, banner: banner && banner.text, auto: !!auto, menuOpen: menuOpen }; },
+    snapshotHistory: function () { return history.map(function (h) { return { mask: h.mask.slice(), hand: h.hand.slice(), streak: h.streak }; }); },
     freeTiles: function () { const o = []; for (let i = 0; i < N; i++) if (free[i]) o.push(i); return o; },
     tap: function (i) { return onTapTile(i); },
     tileCenter: function (i) { const r = tileRect(i), b = canvas.getBoundingClientRect(); return { x: b.left + (r.x + r.w / 2) / canvas.width * b.width, y: b.top + (r.y + r.h / 2) / canvas.height * b.height }; },
-    nextMove: function () { return nextMove(aLo, aHi, handMaskOf(hand), false); },
-    solvable: function () { return solvableNow(aLo, aHi, handMaskOf(hand)); },
+    nextMove: function () { return nextMove(alive, handMaskOf(hand), false); },
+    solvable: function () { return solvableNow(alive, handMaskOf(hand)); },
     newGame: function () { startGame(false); },
     genCheck: function () {
       const g = generateDeal(); const saved = deal; deal = g.deal.slice();
-      const cnt = new Array(9).fill(0); g.deal.forEach(function (v) { cnt[v]++; });
-      const r = { maxHand: g.maxHand, bonusCount: cnt[BONUS], counts: cnt.slice(0, 8), evenCounts: cnt.slice(0, 8).every(function (x) { return x % 2 === 0; }), total: g.deal.length, solvable: solvableNow(ALL_LO, ALL_HI, 0) };
+      const cnt = new Array(BONUS + 1).fill(0); g.deal.forEach(function (v) { cnt[v]++; });
+      const regular = cnt.slice(0, NT);
+      const twelves = regular.filter(function (x) { return x === 12; }).length;
+      const tens = regular.filter(function (x) { return x === 10; }).length;
+      const r = { maxHand: g.maxHand, bonusCount: cnt[BONUS], counts: regular, evenCounts: regular.every(function (x) { return x % 2 === 0; }), total: g.deal.length, typeCountOk: twelves === 3 && tens === 6 && regular.reduce(function (a, b) { return a + b; }, 0) === 96, solvable: solvableNow(fullMask(), 0) };
       deal = saved; return r;
     },
     setScale: function (s) { SCALE = s; },
@@ -1317,9 +1415,10 @@
     celebrate: function (n) { celebrateFor(n); }, setStreak: function (n) { streak = n; updateHUD(); },
     stats: function () { return Object.assign({}, stats); }, render: function () { render(); },
     bonusTiles: function () { const o = []; for (let i = 0; i < N; i++) if (deal[i] === BONUS) o.push(i); return o; },
-    isStuck: function () { return isStuck(); }, debugSet: function (lo, hi, h, hist) { aLo = lo; aHi = hi; hand = h.slice(); history = (hist || []).map(function (x) { return { lo: x.lo, hi: x.hi, hand: x.hand.slice(), streak: 0 }; }); resetStateFlags(); recompute(); updateHUD(); render(); },
+    isStuck: function () { return isStuck(); }, debugSet: function (mask, h, hist) { alive = Array.isArray(mask) ? [mask[0]|0, mask[1]|0, mask[2]|0, mask[3]|0] : fullMask(); hand = h.slice(); history = (hist || []).map(function (x) { return { mask: maskOf(x), hand: x.hand.slice(), streak: 0 }; }); resetStateFlags(); recompute(); updateHUD(); render(); },
     quiet: function (q) { QUIET = !!q; }, forceOver: function (k) { showOver(k || 'fifth'); },
-    forceClear: function () { aLo = 0; aHi = 0; hand = []; recompute(); onCleared(); }
+    forceClear: function () { alive = emptyMask(); hand = []; recompute(); onCleared(); },
+    openMenu: function () { openMenu(); }, closeMenu: function () { closeMenu(); }
   };
 
   function boot() {
@@ -1330,14 +1429,14 @@
     else if (/\bplay=1\b/.test(q)) startGame(false);
   }
   function runGallery() {
-    show("play"); $("side").style.display = "none"; $("msg").textContent = "8種類 + ボーナス牌「福」";
+    show("play"); $("side").style.display = "none"; $("msg").textContent = "10種類（福のボーナス牌を含む）";
     $("remain").textContent = ""; $("streak").textContent = "";
     const go = function () {
       const wrap = $("board-wrap").getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       canvas.width = Math.floor(wrap.width * dpr); canvas.height = Math.floor(wrap.height * dpr);
       const W = canvas.width, H = canvas.height, c = ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
-      const cols = 3, rows = 3, gap = Math.min(W, H) * 0.04;
+      const cols = 5, rows = 2, gap = Math.min(W, H) * 0.035;
       let tw = (W - gap * (cols + 1)) / cols, th = tw * 4 / 3;
       if (rows * th + (rows + 1) * gap > H) { th = (H - gap * (rows + 1)) / rows; tw = th * 3 / 4; }
       const ox = (W - (cols * tw + (cols - 1) * gap)) / 2, oy = (H - (rows * th + (rows - 1) * gap)) / 2;
