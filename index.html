@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="やさしい上海">
+  <meta name="theme-color" content="#3B0F13">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <meta name="format-detection" content="telephone=no">
+  <title>やさしい上海</title>
+  <style>
+    :root { --bg:#3B0F13; --bg2:#240709; --ivory:#FFF6E4; --gold:#F2C14E; --ink:#2B0F06; --line:#5A2A0E; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: var(--bg2); color: var(--ivory);
+      font-family: "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic","Roboto",sans-serif;
+      font-weight: 700; overflow: hidden;
+      -webkit-user-select: none; user-select: none; touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      height: 100vh; height: 100dvh;
+      display: flex; flex-direction: column;
+      background: radial-gradient(ellipse at 50% 35%, #5A1A1F 0%, var(--bg) 55%, var(--bg2) 100%);
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    button {
+      font: inherit; font-weight: 800; border: 3px solid var(--line);
+      background: var(--ivory); color: var(--ink); border-radius: 16px; cursor: pointer;
+      -webkit-appearance: none; appearance: none; box-shadow: 0 4px 0 var(--line);
+    }
+    button:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--line); }
+    button:disabled { opacity: 0.4; transform: none; box-shadow: 0 4px 0 var(--line); }
+    .gold { background: linear-gradient(#F8D978, #E7B238); color: var(--ink); }
+    #screen { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+
+    .panel { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 20px; text-align: center; gap: 16px; }
+    .panel h1 { margin: 0; font-size: clamp(2.2rem, 7.5vmin, 3.6rem); letter-spacing: 0.12em; color: var(--gold); text-shadow: 0 3px 0 #1A0406; }
+    .rule { width: min(70vw, 420px); height: 3px; background: linear-gradient(90deg, transparent, var(--gold), transparent); border: 0; margin: 0; }
+    .panel .lead { margin: 0; font-size: clamp(1.15rem, 3.4vmin, 1.7rem); line-height: 1.6; max-width: 24em; }
+    .panel .sub { margin: 0; font-size: clamp(1rem, 2.8vmin, 1.3rem); line-height: 1.55; opacity: 0.94; font-weight: 600; }
+    .sample-row { display: flex; gap: 14px; margin: 6px 0 8px; align-items: center; }
+    .big-btn { min-width: min(86vw, 420px); min-height: 72px; font-size: clamp(1.4rem, 4.2vmin, 2rem); padding: 12px 28px; margin-top: 4px; }
+    .menu-btn { min-width: min(86vw, 420px); min-height: 64px; font-size: clamp(1.25rem, 3.6vmin, 1.7rem); padding: 10px 24px; }
+    .ghost { background: transparent; color: var(--ivory); border-color: #D9B866; box-shadow: 0 4px 0 #14040A; }
+    #title-stats { margin: 0; font-size: clamp(1rem, 2.6vmin, 1.25rem); color: #FFE08A; min-height: 1.4em; }
+
+    #play { flex: 1; min-height: 0; display: grid; grid-template: "top" auto "note" auto "board" 1fr "msg" auto "side" auto / 1fr; }
+    #topbar { grid-area: top; display: flex; align-items: center; justify-content: space-between; padding: 8px 14px 2px; gap: 10px; }
+    #topbar h1 { margin: 0; font-size: clamp(1.15rem, 3.2vmin, 1.7rem); letter-spacing: 0.1em; color: var(--gold); }
+    #topright { display: flex; align-items: baseline; gap: 16px; }
+    #streak { font-size: clamp(1.05rem, 2.8vmin, 1.4rem); color: #FFE08A; font-weight: 800; min-width: 6.5em; text-align: right; }
+    #remain { font-size: clamp(1.05rem, 2.8vmin, 1.35rem); font-weight: 800; }
+    #rotate-note { grid-area: note; display: none; text-align: center; font-size: 1rem; padding: 2px 12px 0; opacity: 0.9; }
+    #board-wrap { grid-area: board; min-height: 0; position: relative; margin: 2px 8px; }
+    #board { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+    #board canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    #msg { grid-area: msg; text-align: center; min-height: 1.5em; font-size: clamp(1.05rem, 2.7vmin, 1.3rem); padding: 2px 12px 4px; font-weight: 700; color: #FFE9A8; }
+    #side { grid-area: side; padding: 4px 12px 12px; display: flex; flex-direction: column; gap: 12px; }
+    #items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    #toolbar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    #toolbar button { min-height: 56px; font-size: clamp(1.1rem, 3vmin, 1.5rem); }
+    .item { position: relative; min-height: 78px; padding: 6px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; border-color: #7A4A12; }
+    .item .in { font-size: clamp(1.1rem, 3vmin, 1.5rem); }
+    .item .id { font-size: clamp(0.8rem, 2vmin, 1rem); font-weight: 600; opacity: 0.85; }
+    .badge { position: absolute; top: -12px; right: -6px; min-width: 36px; height: 36px; padding: 0 6px; border-radius: 18px; background: #C8102E; color: #fff; border: 3px solid #FFF6E4; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; }
+    .item.zero .badge { background: #777; }
+    #items.glow .item:not(:disabled) { animation: softglow 2.6s ease-in-out infinite; }
+    @keyframes softglow {
+      0%   { box-shadow: 0 4px 0 #7A4A12, 0 0 0 0 rgba(255,170,60,0); }
+      50%  { box-shadow: 0 4px 0 #7A4A12, 0 0 22px 6px rgba(255,170,60,0.75); }
+      100% { box-shadow: 0 4px 0 #7A4A12, 0 0 0 0 rgba(255,170,60,0); }
+    }
+    @media (orientation: landscape) and (min-width: 900px) {
+      #play { grid-template: "top top" auto "board side" 1fr "msg side" auto / 1fr minmax(240px, 25vw); }
+      #side { justify-content: center; padding: 8px 16px 12px 8px; gap: 14px; }
+      #items { grid-template-columns: 1fr; gap: 14px; }
+      #toolbar { grid-template-columns: 1fr; gap: 10px; }
+      .item { min-height: 72px; }
+      #toolbar button { min-height: 54px; }
+    }
+
+    .overlay { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; background: rgba(30, 6, 9, 0.82); }
+    .overlay h2 { margin: 0; font-size: clamp(3rem, 12vmin, 6rem); letter-spacing: 0.1em; color: var(--gold); text-shadow: 0 4px 0 #1A0406; }
+    .overlay p { margin: 0; font-size: clamp(1.2rem, 3.4vmin, 1.8rem); line-height: 1.6; max-width: 22em; }
+    .overlay .big-btn { min-height: 92px; font-size: clamp(1.7rem, 5vmin, 2.5rem); min-width: min(90vw, 520px); }
+    .overlay .mid-btn { min-height: 76px; font-size: clamp(1.4rem, 4vmin, 2rem); min-width: min(90vw, 520px); }
+
+    /* ---- クリア演出 ---- */
+    #clear { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #7A2A12 0%, #4A1210 45%, #240709 100%); }
+    #fx { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+    .clear-content { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
+    .clear-top { font-size: clamp(1.6rem, 6vmin, 3rem); color: #FFF1B8; letter-spacing: 0.2em; text-shadow: 0 3px 0 #2A0608; animation: rise 0.8s ease-out 0.2s both; }
+    .clear-main { margin: 0; font-size: clamp(2.6rem, 11vmin, 6rem); letter-spacing: 0.06em; color: #FFD866; text-shadow: 0 5px 0 #6A1A08, 0 0 28px rgba(255,200,80,0.8); animation: pop 0.9s cubic-bezier(.2,1.4,.4,1) 0.5s both, glowtxt 3.2s ease-in-out 1.5s infinite; }
+    .clear-count { font-size: clamp(1.3rem, 4vmin, 2.1rem); color: #FFF6E4; text-shadow: 0 2px 0 #2A0608, 0 0 8px #2A0608, 0 0 14px #2A0608; animation: rise 0.8s ease-out 1.2s both; }
+    .clear-reward { font-size: clamp(1.15rem, 3.4vmin, 1.8rem); line-height: 1.6; background: rgba(40,8,10,0.85); border: 3px solid #E7B238; border-radius: 18px; padding: 12px 26px; animation: rise 0.8s ease-out 1.8s both; }
+    .clear-reward b { color: #FFE08A; font-size: 1.2em; }
+    #clear .big-btn { animation: rise 0.8s ease-out 2.3s both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pop { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+    @keyframes glowtxt { 0%,100% { text-shadow: 0 5px 0 #6A1A08, 0 0 20px rgba(255,200,80,0.55); } 50% { text-shadow: 0 5px 0 #6A1A08, 0 0 40px rgba(255,214,110,0.95); } }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="screen">
+    <section id="title" class="panel">
+      <h1>やさしい上海</h1>
+      <hr class="rule">
+      <p class="lead">同じ絵の牌を、2まいそろえて<br>なくしましょう。</p>
+      <div class="sample-row" id="samples"></div>
+      <p class="sub">牌をタッチすると、下の「手持ち」に入ります。<br>同じ絵が2まいそろうと、消えます。<br>金色の「福」の牌は、まわりを一気にかたづけます。</p>
+      <p id="title-stats"></p>
+      <button type="button" class="big-btn gold" id="btn-continue">つづきから</button>
+      <button type="button" class="big-btn gold" id="btn-start">はじめる</button>
+    </section>
+
+    <section id="play" class="hidden">
+      <div id="topbar">
+        <h1>やさしい上海</h1>
+        <div id="topright"><div id="streak"></div><div id="remain">のこり 44</div></div>
+      </div>
+      <div id="rotate-note"></div>
+      <div id="board-wrap"><div id="board"><canvas id="cv"></canvas></div></div>
+      <div id="msg"></div>
+      <div id="side">
+        <div id="items">
+          <button type="button" class="item gold" id="it-five" data-item="five"><span class="in">5くみ けす</span><span class="id">じどうで そろえます</span><span class="badge">1</span></button>
+          <button type="button" class="item gold" id="it-reduce" data-item="reduce"><span class="in">てもち へらす</span><span class="id">1まい いっしょに けす</span><span class="badge">1</span></button>
+          <button type="button" class="item gold" id="it-perfect" data-item="perfect"><span class="in">ぴったり ヒント</span><span class="id">いい牌を ひからせる</span><span class="badge">1</span></button>
+        </div>
+        <div id="toolbar">
+          <button type="button" class="gold" id="btn-hint">ヒント</button>
+          <button type="button" id="btn-undo">もどる</button>
+          <button type="button" id="btn-menu">メニュー</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="menu" class="panel hidden">
+      <h1>メニュー</h1>
+      <button type="button" class="menu-btn gold" id="btn-resume">つづける</button>
+      <button type="button" class="menu-btn" id="btn-restart">はじめから</button>
+      <button type="button" class="menu-btn" id="btn-new">あたらしいあそび</button>
+      <button type="button" class="menu-btn" id="btn-sound">おと　あり</button>
+      <button type="button" class="menu-btn ghost" id="btn-totitle">タイトルへ</button>
+    </section>
+
+    <section id="clear" class="hidden">
+      <canvas id="fx"></canvas>
+      <div class="clear-content">
+        <div class="clear-top">みごと！</div>
+        <h1 class="clear-main" id="clear-main">よくできました！</h1>
+        <div class="clear-count" id="clear-count"></div>
+        <div class="clear-reward" id="clear-reward"></div>
+        <button type="button" class="big-btn gold" id="btn-next">つぎへ すすむ</button>
+        <button type="button" class="menu-btn ghost" id="btn-again">おなじ牌で もういちど</button>
+      </div>
+    </section>
+
+    <section id="over" class="overlay hidden">
+      <h2>おしい！</h2>
+      <p id="over-text">手持ちがいっぱいになりました。<br>だいじょうぶ。どちらかを えらんでください。</p>
+      <button type="button" class="big-btn gold" id="btn-back2">2手前に戻る</button>
+      <button type="button" class="mid-btn" id="btn-restartall">最初から</button>
+    </section>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============================================================
+   *  絵柄：8種類 + ボーナス牌「福」
+   * ============================================================ */
+  const SANS = "'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Noto Sans CJK JP','Yu Gothic','Roboto',sans-serif";
+  const SERIF = "'Hiragino Mincho ProN','Noto Serif CJK JP','Noto Serif JP','Yu Mincho','Source Han Serif JP',serif";
+  const TYPES = [
+    { id: "chun",    label: "ちゅう",     color: "#C8102E", text: "#B00B26" },
+    { id: "hatsu",   label: "はつ",       color: "#13923C", text: "#0E7A31" },
+    { id: "haku",    label: "はく",       color: "#1E5FD0", text: "#1A4FB0" },
+    { id: "ichiman", label: "いちまん",   color: "#1B1B1B", text: "#1B1B1B" },
+    { id: "botan",   label: "ぼたん",     color: "#E0368F", text: "#B8226F" },
+    { id: "tohro",   label: "ちょうちん", color: "#F0A800", text: "#A86E00" },
+    { id: "sensu",   label: "せんす",     color: "#6C2DB5", text: "#5A2299" },
+    { id: "take",    label: "たけ",       color: "#0A6E78", text: "#0A6E78" },
+    { id: "fuku",    label: "ボーナス",   color: "#B00B26", text: "#8E0A1E" }
+  ];
+  const NT = 8, BONUS = 8;
+
+  /* ============================================================
+   *  盤面：縦長 7列×4行、3段、全44枚（うちボーナス牌2枚）
+   * ============================================================ */
+  const LAYOUT = [];
+  function row(z, y, x0, x1) { for (let x = x0; x <= x1; x++) LAYOUT.push({ x: x, y: y, z: z }); }
+  row(0, 0, 1, 5); row(0, 1, 0, 6); row(0, 2, 0, 6); row(0, 3, 1, 5);   // 下段 24
+  row(1, 0, 2, 4); row(1, 1, 1, 5); row(1, 2, 1, 5); row(1, 3, 2, 4);   // 中段 16
+  row(2, 0, 3, 3); row(2, 1, 3, 3); row(2, 2, 3, 3); row(2, 3, 3, 3);   // 上段  4
+  const N = LAYOUT.length;        // 44
+  const HB = 22, P22 = 4194304;   // 盤面の有無は 22ビット×2 で持つ
+  const ALL_LO = P22 - 1, ALL_HI = P22 - 1;
+  const HAND_MAX = 4;
+
+  const ABL = new Int32Array(N), ABH = new Int32Array(N), LL = new Int32Array(N), LH = new Int32Array(N), RL = new Int32Array(N), RH = new Int32Array(N);
+  function setb(lo, hi, i, j) { if (j < HB) lo[i] |= (1 << j); else hi[i] |= (1 << (j - HB)); }
+  for (let i = 0; i < N; i++) {
+    const t = LAYOUT[i];
+    for (let j = 0; j < N; j++) {
+      if (j === i) continue;
+      const u = LAYOUT[j];
+      if (u.x === t.x && u.y === t.y && u.z > t.z) setb(ABL, ABH, i, j);
+      if (u.y === t.y && u.z === t.z) {
+        if (u.x === t.x - 1) setb(LL, LH, i, j);
+        if (u.x === t.x + 1) setb(RL, RH, i, j);
+      }
+    }
+  }
+  function has(lo, hi, i) { return i < HB ? ((lo >> i) & 1) === 1 : ((hi >> (i - HB)) & 1) === 1; }
+  function clrLo(lo, i) { return i < HB ? (lo & ~(1 << i)) : lo; }
+  function clrHi(hi, i) { return i < HB ? hi : (hi & ~(1 << (i - HB))); }
+  function isFreeLH(i, lo, hi) {
+    if (!has(lo, hi, i)) return false;
+    if ((lo & ABL[i]) !== 0 || (hi & ABH[i]) !== 0) return false;
+    const l = (lo & LL[i]) !== 0 || (hi & LH[i]) !== 0;
+    const r = (lo & RL[i]) !== 0 || (hi & RH[i]) !== 0;
+    return !l || !r;
+  }
+  function freeListLH(lo, hi) { const o = []; for (let i = 0; i < N; i++) if (isFreeLH(i, lo, hi)) o.push(i); return o; }
+  function popcount(v) { let c = 0; while (v) { c += v & 1; v >>>= 1; } return c; }
+  function countLH(lo, hi) { return popcount(lo) + popcount(hi); }
+  function handMaskOf(h) { let m = 0; for (let k = 0; k < h.length; k++) m |= (1 << h[k]); return m; }
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+
+  /* ============================================================
+   *  配牌（逆生成）・解法・ボーナス効果
+   * ============================================================ */
+  let deal = new Array(N).fill(0);
+  const SOLUTION_HAND_CAP = 3;
+
+  function generateDeal() {
+    for (let attempt = 0; attempt < 600; attempt++) {
+      /* ボーナス牌2枚：中段・上段から、たがいに離して */
+      const cand = []; for (let i = 0; i < N; i++) if (LAYOUT[i].z >= 1) cand.push(i);
+      shuffle(cand);
+      const b1 = cand[0]; let b2 = -1;
+      for (let k = 1; k < cand.length; k++) {
+        const a = LAYOUT[b1], b = LAYOUT[cand[k]];
+        if (Math.abs(a.x - b.x) + Math.abs(a.y - b.y) >= 3) { b2 = cand[k]; break; }
+      }
+      if (b2 < 0) continue;
+      /* 取り順を先に決める */
+      let lo = ALL_LO, hi = ALL_HI; const order = [];
+      while (order.length < N) {
+        const f = freeListLH(lo, hi); if (!f.length) break;
+        const i = f[Math.floor(Math.random() * f.length)];
+        order.push(i); lo = clrLo(lo, i); hi = clrHi(hi, i);
+      }
+      if (order.length !== N) continue;
+      /* 絵柄の枚数：5種類は6枚、3種類は4枚（合計42枚＝21組） */
+      const tp = shuffle([0, 1, 2, 3, 4, 5, 6, 7]); const counts = new Array(NT).fill(0);
+      tp.forEach(function (t, k) { counts[t] = k < 5 ? 6 : 4; });
+      const hand = new Set(); const d = new Array(N).fill(-1); let maxHand = 0, ok = true;
+      for (let k = 0; k < N; k++) {
+        const pos = order[k];
+        if (pos === b1 || pos === b2) { d[pos] = BONUS; continue; }
+        const inHand = [], fresh = [];
+        for (let t = 0; t < NT; t++) { if (counts[t] <= 0) continue; if (hand.has(t)) inHand.push(t); else fresh.push(t); }
+        const canFresh = fresh.length > 0 && hand.size < SOLUTION_HAND_CAP;
+        let t = -1;
+        if (inHand.length && (!canFresh || Math.random() < 0.55)) t = inHand[Math.floor(Math.random() * inHand.length)];
+        else if (canFresh) t = fresh[Math.floor(Math.random() * fresh.length)];
+        if (t < 0) { ok = false; break; }
+        d[pos] = t; counts[t]--;
+        if (hand.has(t)) hand.delete(t); else hand.add(t);
+        if (hand.size > maxHand) maxHand = hand.size;
+      }
+      if (!ok || hand.size !== 0 || maxHand > HAND_MAX || d.some(function (v) { return v < 0; })) continue;
+      /* 実際のソルバーでも、手持ち4枚以内・ボーナス込みで最後まで取れるか確認 */
+      const saved = deal; deal = d;
+      const m = nextMove(ALL_LO, ALL_HI, 0, false);
+      deal = saved;
+      if (m < 0) continue;
+      return { deal: d, order: order, maxHand: maxHand, bonus: [b1, b2] };
+    }
+    throw new Error("deal generation failed");
+  }
+
+  const memo = new Map(); let budget = 0;
+  function ordered(free) {
+    const cnt = {};
+    for (let k = 0; k < free.length; k++) cnt[deal[free[k]]] = (cnt[deal[free[k]]] || 0) + 1;
+    return free.slice().sort(function (a, b) { return (cnt[deal[b]] - cnt[deal[a]]) || (LAYOUT[b].z - LAYOUT[a].z) || (a - b); });
+  }
+  /* 解けるか？ ボーナス牌は「その牌だけを取る」動きとして扱う（取れる状態なら、先に取って損はない） */
+  function rec(lo, hi, hm) {
+    if (lo === 0 && hi === 0) return true;
+    const key = (hi * P22 + lo) * 256 + hm;
+    const m = memo.get(key); if (m !== undefined) return m;
+    if (budget-- <= 0) return false;
+    const free = freeListLH(lo, hi);
+    for (let k = 0; k < free.length; k++) {
+      const i = free[k];
+      if (deal[i] === BONUS) { const r = rec(clrLo(lo, i), clrHi(hi, i), hm); memo.set(key, r); return r; }
+    }
+    for (let k = 0; k < free.length; k++) {
+      const i = free[k], bit = 1 << deal[i];
+      if (hm & bit) { const r = rec(clrLo(lo, i), clrHi(hi, i), hm & ~bit); memo.set(key, r); return r; }
+    }
+    if (popcount(hm) >= HAND_MAX) { memo.set(key, false); return false; }
+    const ord = ordered(free);
+    for (let k = 0; k < ord.length; k++) {
+      const i = ord[k];
+      if (rec(clrLo(lo, i), clrHi(hi, i), hm | (1 << deal[i]))) { memo.set(key, true); return true; }
+    }
+    memo.set(key, false); return false;
+  }
+  /* 次に取る1枚（解に沿った手）。avoidBonus=true なら、ボーナス牌以外を優先 */
+  function nextMove(lo, hi, hm, avoidBonus) {
+    if (lo === 0 && hi === 0) return -1;
+    memo.clear(); budget = 900000;
+    const free = freeListLH(lo, hi);
+    if (!avoidBonus) {
+      for (let k = 0; k < free.length; k++) { const i = free[k]; if (deal[i] === BONUS) return rec(clrLo(lo, i), clrHi(hi, i), hm) ? i : -1; }
+    }
+    for (let k = 0; k < free.length; k++) {
+      const i = free[k], bit = 1 << deal[i];
+      if (deal[i] !== BONUS && (hm & bit)) return rec(clrLo(lo, i), clrHi(hi, i), hm & ~bit) ? i : -1;
+    }
+    if (popcount(hm) < HAND_MAX) {
+      const ord = ordered(free.filter(function (i) { return deal[i] !== BONUS; }));
+      for (let k = 0; k < ord.length; k++) { const i = ord[k]; if (rec(clrLo(lo, i), clrHi(hi, i), hm | (1 << deal[i]))) return i; }
+    }
+    if (avoidBonus) {
+      for (let k = 0; k < free.length; k++) { const i = free[k]; if (deal[i] === BONUS) return rec(clrLo(lo, i), clrHi(hi, i), hm) ? i : -1; }
+    }
+    return -1;
+  }
+  function solvableNow(lo, hi, hm) { if (lo === 0 && hi === 0) return true; memo.clear(); budget = 900000; return rec(lo, hi, hm); }
+
+  /* ボーナス牌：まわりの牌を、同じ絵柄がかならず偶数枚になるように選んで消す */
+  function unitCenter(i) { const t = LAYOUT[i]; return { x: t.x * 1.14 - t.z * 0.10, y: (t.y * 1.12 - t.z * 0.075) * 4 / 3, z: t.z }; }
+  function pickBonusSet(lo, hi, i, K) {
+    const ci = unitCenter(i), cand = [];
+    for (let j = 0; j < N; j++) {
+      if (j === i || !has(lo, hi, j) || deal[j] === BONUS) continue;
+      const c = unitCenter(j), dx = c.x - ci.x, dy = c.y - ci.y, dz = (c.z - ci.z) * 0.3;
+      cand.push({ j: j, d: dx * dx + dy * dy + dz * dz });
+    }
+    cand.sort(function (a, b) { return a.d - b.d; });
+    const sel = cand.slice(0, K), cnt = {};
+    sel.forEach(function (s) { cnt[deal[s.j]] = (cnt[deal[s.j]] || 0) + 1; });
+    Object.keys(cnt).forEach(function (t) {
+      if (cnt[t] % 2 === 1) { for (let k = sel.length - 1; k >= 0; k--) if (String(deal[sel[k].j]) === t) { sel.splice(k, 1); break; } }
+    });
+    return sel.map(function (s) { return s.j; });
+  }
+  /* 消してもまだ解ける、いちばん大きな組を選ぶ。（ボーナス牌だけを取る形は、つねに安全） */
+  function bonusEffect(lo, hi, hm, i) {
+    const lo0 = clrLo(lo, i), hi0 = clrHi(hi, i);
+    memo.clear(); budget = 900000;
+    const baseOk = (lo0 === 0 && hi0 === 0) || rec(lo0, hi0, hm);
+    const Ks = [14, 12, 10, 8, 6, 4, 2];
+    if (!baseOk) return pickBonusSet(lo0, hi0, i, 12);
+    for (let a = 0; a < Ks.length; a++) {
+      const S = pickBonusSet(lo0, hi0, i, Ks[a]); if (!S.length) break;
+      let l = lo0, h = hi0; S.forEach(function (j) { l = clrLo(l, j); h = clrHi(h, j); });
+      if ((l === 0 && h === 0) || rec(l, h, hm)) return S;
+    }
+    return [];
+  }
+
+  /* ============================================================
+   *  ゲーム状態
+   * ============================================================ */
+  const STORE_KEY = "yasashii-shanghai-v3";
+  const ITEM_IDS = ["five", "reduce", "perfect"];
+  const ITEM_NAMES = { five: "5くみ けす", reduce: "てもち へらす", perfect: "ぴったり ヒント" };
+  const canvas = document.getElementById("cv");
+  const ctx = canvas.getContext("2d");
+  const $ = function (id) { return document.getElementById(id); };
+  const el = {
+    title: $("title"), play: $("play"), menu: $("menu"), clear: $("clear"), over: $("over"),
+    remain: $("remain"), streak: $("streak"), msg: $("msg"), sound: $("btn-sound"), samples: $("samples"),
+    undo: $("btn-undo"), cont: $("btn-continue"), start: $("btn-start"), items: $("items"), overText: $("over-text")
+  };
+
+  let aLo = ALL_LO, aHi = ALL_HI, hand = [], streak = 0, history = [], over = false, overKind = "";
+  let hintTile = -1, hintSlot = -1, strongHint = false, anim = null, cel = null, banner = null, auto = null;
+  let raf = 0, slowTimer = 0, idleTimer = 0, clearTimer = 0;
+  let free = [], matchSet = {};
+  let metrics = null, dpr = 1;
+  let soundOn = true, SCALE = 1, audioCtx = null, master = null;
+  let stats = { clears: 0, bestStreak: 0 };
+  let items = { five: 1, reduce: 1, perfect: 1 }, bag = [];
+  let pinchOn = false, pinchAmt = 0, pinchShake = 0, lastFrame = 0;
+  let screenName = "title", savedGame = null;
+
+  function show(name) {
+    screenName = name;
+    el.title.classList.toggle("hidden", name !== "title");
+    el.play.classList.toggle("hidden", name !== "play");
+    el.menu.classList.toggle("hidden", name !== "menu");
+    el.clear.classList.toggle("hidden", name !== "clear");
+    if (name !== "play" && name !== "menu") el.over.classList.add("hidden");
+    if (name !== "clear") fxStop();
+  }
+  function setMsg(t) { el.msg.textContent = t || ""; }
+
+  /* ---------- localStorage（失敗しても遊べる） ---------- */
+  function lsGet() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) { return null; } }
+  function lsSet(o) { try { localStorage.setItem(STORE_KEY, JSON.stringify(o)); } catch (e) {} }
+  function snapOf() { return { lo: aLo, hi: aHi, hand: hand.slice(), streak: streak }; }
+  function saveAll(clearGame) {
+    if (QUIET) return;
+    const prev = lsGet() || {};
+    const o = { v: 3, soundOn: soundOn, stats: stats, items: items, bag: bag, game: null };
+    if (!clearGame && (aLo !== 0 || aHi !== 0) && !over) {
+      o.game = { deal: deal.slice(), lo: aLo, hi: aHi, hand: hand.slice(), streak: streak, history: history.slice(-60) };
+    } else if (!clearGame && prev.game && over) { o.game = prev.game; }
+    lsSet(o);
+  }
+  function validGame(g) {
+    return g && Array.isArray(g.deal) && g.deal.length === N && Array.isArray(g.hand) && g.hand.length <= HAND_MAX &&
+      typeof g.lo === "number" && typeof g.hi === "number" && (g.lo !== 0 || g.hi !== 0) && Array.isArray(g.history) &&
+      g.deal.every(function (v) { return v >= 0 && v <= BONUS; }) && g.deal.filter(function (v) { return v === BONUS; }).length === 2;
+  }
+  function loadStore() {
+    const o = lsGet();
+    if (o && o.v === 3) {
+      soundOn = o.soundOn !== false;
+      if (o.stats) stats = { clears: o.stats.clears | 0, bestStreak: o.stats.bestStreak | 0 };
+      if (o.items) items = { five: Math.max(0, o.items.five | 0), reduce: Math.max(0, o.items.reduce | 0), perfect: Math.max(0, o.items.perfect | 0) };
+      if (Array.isArray(o.bag)) bag = o.bag.filter(function (x) { return ITEM_IDS.indexOf(x) >= 0; });
+      return validGame(o.game) ? o.game : null;
+    }
+    return null;
+  }
+
+  /* ---------- 状態の再計算と画面の更新 ---------- */
+  function recompute() {
+    free = new Array(N).fill(false); matchSet = {};
+    const hm = handMaskOf(hand);
+    for (let i = 0; i < N; i++) {
+      if (isFreeLH(i, aLo, aHi)) { free[i] = true; if (deal[i] !== BONUS && (hm & (1 << deal[i]))) matchSet[i] = true; }
+    }
+  }
+  function aliveCount() { return countLH(aLo, aHi); }
+  function aliveEmpty() { return aLo === 0 && aHi === 0; }
+  function busy() { return !!anim || !!auto; }
+  function updateHUD() {
+    el.remain.textContent = "のこり " + (aliveCount() + hand.length);
+    el.undo.disabled = history.length === 0 || busy() || over;
+    el.streak.textContent = streak >= 2 ? ("れんぞく " + streak) : "";
+    ITEM_IDS.forEach(function (id) {
+      const b = $("it-" + id); b.querySelector(".badge").textContent = String(items[id]);
+      b.classList.toggle("zero", items[id] === 0);
+      b.disabled = items[id] === 0 || busy() || over;
+    });
+    el.items.classList.toggle("glow", pinchOn && !over);
+    $("btn-hint").disabled = busy() || over;
+  }
+  function idleMsg() {
+    if (hand.length >= HAND_MAX) return "手持ちがいっぱいです。手持ちと同じ絵の牌を えらびましょう";
+    if (pinchOn) return "おや？ ピンチかも…？ 道具を つかってみましょう";
+    if (hand.length === 0) return "好きな牌をタッチしてください";
+    return "手持ちと同じ絵の牌を えらぶと、2まい消えます";
+  }
+
+  function resetStateFlags() {
+    over = false; overKind = ""; hintTile = -1; hintSlot = -1; strongHint = false; anim = null; cel = null; banner = null; auto = null;
+    el.over.classList.add("hidden");
+  }
+  function startGame(reuse) {
+    if (!reuse) { deal = generateDeal().deal; }
+    aLo = ALL_LO; aHi = ALL_HI; hand = []; streak = 0; history = [];
+    resetStateFlags(); pinchOn = false; pinchAmt = 0;
+    recompute(); updateHUD(); setMsg(idleMsg());
+    show("play"); layoutBoard(); render(); resetIdle(); saveAll(false);
+  }
+  function restoreGame(g) {
+    deal = g.deal.slice(); aLo = g.lo | 0; aHi = g.hi | 0; hand = g.hand.slice(); streak = g.streak | 0;
+    history = g.history.map(function (h) { return { lo: h.lo | 0, hi: h.hi | 0, hand: h.hand.slice(), streak: h.streak | 0 }; });
+    resetStateFlags(); pinchOn = hand.length >= 3; pinchAmt = pinchOn ? 1 : 0;
+    recompute(); updateHUD(); setMsg(idleMsg());
+    show("play"); layoutBoard(); render(); resetIdle();
+  }
+
+  /* ---------- 1回のタップ ---------- */
+  function rectOf(i) { const r = tileRect(i); return { x: r.x, y: r.y, w: r.w, h: r.h, z: r.z }; }
+  function applyTap(i, opts) {
+    opts = opts || {};
+    const t = deal[i], prevLo = aLo, prevHi = aHi, streakBefore = streak;
+    const info = { tile: i, type: t, matched: false, over: false, missed: false, bonus: false, handBefore: hand.slice(),
+      partnerSlot: -1, slot: hand.length, from: rectOf(i), removed: [], quiet: !!opts.quiet };
+    if (opts.record !== false) history.push(snapOf());
+    const hm = handMaskOf(hand);
+    if (t === BONUS) {
+      const S = bonusEffect(aLo, aHi, hm, i);
+      info.bonus = true;
+      S.forEach(function (j) { info.removed.push({ tile: j, type: deal[j], from: rectOf(j) }); });
+      aLo = clrLo(aLo, i); aHi = clrHi(aHi, i);
+      S.forEach(function (j) { aLo = clrLo(aLo, j); aHi = clrHi(aHi, j); });
+    } else {
+      const pidx = hand.indexOf(t);
+      if (pidx < 0) {
+        for (let j = 0; j < N; j++) {
+          if (j !== i && deal[j] !== BONUS && isFreeLH(j, prevLo, prevHi) && (hm & (1 << deal[j]))) { info.missed = true; break; }
+        }
+      }
+      aLo = clrLo(aLo, i); aHi = clrHi(aHi, i);
+      if (pidx >= 0) {
+        info.matched = true; info.partnerSlot = pidx; hand.splice(pidx, 1); streak++;
+        if (streak > stats.bestStreak) stats.bestStreak = streak;
+      } else if (hand.length >= HAND_MAX) {
+        info.over = true; over = true; overKind = "fifth"; streak = 0;
+      } else {
+        hand.push(t); if (info.missed) streak = 0;
+      }
+    }
+    if (opts.keepStreak) streak = streakBefore;
+    info.streak = streak;
+    recompute();
+    return info;
+  }
+
+  function onTapTile(i, opts) {
+    opts = opts || {};
+    if (!opts.auto && (busy() || over || screenName !== "play")) return false;
+    if (i < 0) return false;
+    if (!opts.force && !free[i]) { setMsg("その牌はまだ取れません（上にのっている、または左右がふさがっています）"); sndNo(); render(); return false; }
+    hintTile = -1; hintSlot = -1; strongHint = false; resetIdle();
+    const info = applyTap(i, opts);
+    updateHUD();
+    if (info.bonus) { sndBonus(); startPhase("burst", info, 1000); }
+    else { sndTake(); startPhase("fly", info, 280); }
+    return true;
+  }
+
+  /* ---------- アニメーション段階 ---------- */
+  function startPhase(phase, info, dur) {
+    const d = dur * SCALE * (auto ? 0.45 : 1);
+    if (d <= 0) { endPhase(phase, info); return; }
+    anim = { phase: phase, info: info, t0: performance.now(), dur: d };
+    updateHUD(); kick();
+  }
+  function endPhase(phase, info) {
+    anim = null;
+    if (phase === "fly") {
+      if (info.matched) {
+        sndMatch(); if (!info.quiet) celebrateFor(info.streak);
+        startPhase("pop", info, 440);
+      } else if (info.over) { sndNo(); startPhase("shake", info, 560); }
+      else finalize(info);
+    } else if (phase === "pop") finalize(info);
+    else if (phase === "burst") {
+      if (!info.quiet) makeCel("ボーナス！", 3);
+      finalize(info);
+    } else if (phase === "shake") showOver(info.stuck ? "stuck" : "fifth");
+  }
+  function showOver(kind) {
+    over = true; overKind = kind; streak = 0; banner = null; cel = null;
+    el.overText.innerHTML = kind === "stuck"
+      ? "手持ちが4まいそろって、もう入れられません。<br>だいじょうぶ。どちらかを えらんでください。"
+      : "手持ちがいっぱいになりました。<br>だいじょうぶ。どちらかを えらんでください。";
+    el.over.classList.remove("hidden"); setMsg(""); updateHUD(); render();
+  }
+  /* 手持ち4枚で、手持ちとそろう牌もボーナス牌も取れない（詰み） */
+  function isStuck() {
+    if (hand.length < HAND_MAX || aliveEmpty()) return false;
+    for (let i = 0; i < N; i++) { if (free[i] && (deal[i] === BONUS || matchSet[i])) return false; }
+    return true;
+  }
+  function finalize(info) {
+    updateHUD();
+    if (aliveEmpty() && hand.length === 0) { onCleared(); return; }
+    /* ピンチ（手持ち3枚）の演出 */
+    const nowPinch = hand.length >= 3;
+    if (nowPinch && !pinchOn && !auto) { pinchOn = true; startPinch(); }
+    else if (!nowPinch) { pinchOn = false; }
+    else pinchOn = true;
+    if (isStuck() && !auto) {
+      sndNo(); startPhase("shake", { stuck: true, handBefore: hand.slice(), type: -1 }, 620); return;
+    }
+    if (info.bonus) setMsg("ボーナス！ まわりの牌が、まとめて消えました");
+    else if (info.matched) setMsg("そろいました！"); else setMsg(idleMsg());
+    if (auto) { afterAutoStep(info); return; }
+    updateHUD(); saveAll(false); render();
+  }
+  function startPinch() {
+    pinchShake = performance.now();
+    banner = { text: "おや？？ ピンチかも…？", t0: performance.now(), dur: 2600 };
+    setMsg("おや？ ピンチかも…？ 道具を つかってみましょう");
+    sndPinch(); kick();
+  }
+
+  /* ---------- もどる / 2手前に戻る / 最初から ---------- */
+  function restoreSnap(s) {
+    aLo = s.lo; aHi = s.hi; hand = s.hand.slice(); streak = 0;
+    resetStateFlags();
+    pinchOn = hand.length >= 3; pinchAmt = pinchOn ? 0.8 : 0;
+    recompute(); updateHUD(); render(); resetIdle();
+  }
+  function undo() {
+    if (busy() || over || !history.length) return;
+    const s = history.pop();
+    restoreSnap(s); streak = 0; updateHUD();
+    setMsg("ひとつ前にもどしました"); saveAll(false);
+  }
+  function back2() {
+    if (!over) return;
+    const n = history.length;
+    if (n >= 2) { const s = history[n - 2]; history.length = n - 2; restoreSnap(s); }
+    else if (n === 1) { const s = history[0]; history.length = 0; restoreSnap(s); }
+    else { restoreSnap({ lo: ALL_LO, hi: ALL_HI, hand: [], streak: 0 }); }
+    streak = 0; updateHUD(); setMsg("2手前にもどしました。ゆっくりどうぞ"); saveAll(false);
+  }
+  function restartAll() {
+    if (!over) return;
+    history = []; restoreSnap({ lo: ALL_LO, hi: ALL_HI, hand: [], streak: 0 });
+    streak = 0; updateHUD(); setMsg("最初からはじめます。ゆっくりどうぞ"); saveAll(false);
+  }
+
+  /* ---------- ヒント ---------- */
+  function hint() {
+    if (busy() || over || aliveEmpty()) return;
+    const m = nextMove(aLo, aHi, handMaskOf(hand), false);
+    hintSlot = -1; strongHint = false;
+    if (m >= 0) { hintTile = m; setMsg(deal[m] === BONUS ? "光っている「福」の牌をタッチすると、まわりが一気に片づきます" : "光っている牌をタッチしてください"); sndSelect(); }
+    else {
+      let f = -1; for (let i = 0; i < N; i++) if (matchSet[i]) { f = i; break; }
+      if (f >= 0) { hintTile = f; setMsg("光っている牌をタッチしてください"); }
+      else { hintTile = -1; setMsg("ここからは むずかしいかもしれません。「もどる」を押してみましょう"); }
+    }
+    resetIdle(); render();
+  }
+  function resetIdle() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { if (screenName !== "play" || busy() || over || aliveEmpty()) return; hint(); }, 45000);
+  }
+
+  /* ============================================================
+   *  道具
+   * ============================================================ */
+  function nextItemFromBag() {
+    if (!bag.length) bag = shuffle(ITEM_IDS.slice());
+    return bag.pop();
+  }
+  function hasFreePartner(t) { for (let i = 0; i < N; i++) if (free[i] && deal[i] === t) return true; return false; }
+  function useItem(id) {
+    if (busy() || over || screenName !== "play") return false;
+    if (!items[id]) { setMsg("この道具は もうありません"); return false; }
+    const hm = handMaskOf(hand);
+    if (id === "five") {
+      if (nextMove(aLo, aHi, hm, true) < 0) { setMsg("いまは つかえません"); return false; }
+      items.five--; history.push(snapOf());
+      auto = { pairs: 0, target: 5, streak0: streak };
+      hintTile = -1; hintSlot = -1; setMsg("おまかせで 5くみ そろえます"); sndSelect();
+      updateHUD(); saveAll(false); autoStep(); return true;
+    }
+    if (id === "reduce") {
+      if (!hand.length) { setMsg("手持ちが ありません"); return false; }
+      const p = pickReduce(); if (!p) { setMsg("いまは つかえません"); return false; }
+      items.reduce--; updateHUD(); saveAll(false);
+      setMsg("手持ちを 1まい へらします");
+      onTapTile(p.tile, { force: true, keepStreak: true, quiet: true });
+      return true;
+    }
+    if (id === "perfect") {
+      let tile = -1, slot = -1;
+      for (let k = 0; k < hand.length && tile < 0; k++) {
+        const cands = []; for (let i = 0; i < N; i++) if (matchSet[i] && deal[i] === hand[k]) cands.push(i);
+        if (cands.length) { tile = cands[0]; slot = k; }
+      }
+      if (tile < 0) { tile = nextMove(aLo, aHi, hm, true); if (tile < 0) tile = nextMove(aLo, aHi, hm, false); }
+      if (tile < 0) { setMsg("いまは つかえません"); return false; }
+      items.perfect--; hintTile = tile; hintSlot = slot; strongHint = true;
+      setMsg(slot >= 0 ? "光っている 2まいが、ぴったりです" : "光っている牌が、いちばんよい牌です");
+      sndSelect(); resetIdle(); updateHUD(); saveAll(false); render(); return true;
+    }
+    return false;
+  }
+  function pickReduce() {
+    const hm = handMaskOf(hand);
+    const ord = hand.map(function (t, k) { return k; });
+    ord.sort(function (a, b) { return ((hasFreePartner(hand[a]) ? 1 : 0) - (hasFreePartner(hand[b]) ? 1 : 0)) || (a - b); });
+    let fallback = null;
+    for (let a = 0; a < ord.length; a++) {
+      const k = ord[a], t = hand[k];
+      const cands = [];
+      for (let i = 0; i < N; i++) if (has(aLo, aHi, i) && deal[i] === t) cands.push(i);
+      cands.sort(function (x, y) { return ((free[y] ? 1 : 0) - (free[x] ? 1 : 0)) || (LAYOUT[y].z - LAYOUT[x].z) || (x - y); });
+      if (!cands.length) continue;
+      if (!fallback) fallback = { tile: cands[0], slot: k };
+      for (let c = 0; c < cands.length; c++) {
+        const j = cands[c]; const lo = clrLo(aLo, j), hi = clrHi(aHi, j);
+        if (solvableNow(lo, hi, hm & ~(1 << t))) return { tile: j, slot: k };
+      }
+    }
+    return fallback;
+  }
+  function autoStep() {
+    if (!auto) return;
+    if ((aliveEmpty() && hand.length === 0) || auto.pairs >= auto.target) { endAuto(); return; }
+    const m = nextMove(aLo, aHi, handMaskOf(hand), true);
+    if (m < 0) { endAuto(); return; }
+    onTapTile(m, { auto: true, record: false, keepStreak: true, quiet: true });
+  }
+  function afterAutoStep(info) {
+    if (info.matched) auto.pairs++;
+    if (SCALE === 0) autoStep(); else setTimeout(autoStep, 90);
+  }
+  function endAuto() {
+    const a = auto; auto = null; streak = a ? a.streak0 : streak;
+    setMsg(idleMsg()); updateHUD(); recompute(); saveAll(false); render();
+    if (aliveEmpty() && hand.length === 0) { onCleared(); return; }
+    if (hand.length >= 3 && !pinchOn) { pinchOn = true; startPinch(); }
+    if (isStuck()) { sndNo(); startPhase("shake", { stuck: true, handBefore: hand.slice(), type: -1 }, 620); }
+  }
+
+  /* ============================================================
+   *  演出：連続・ボーナス（文字と紙吹雪）
+   * ============================================================ */
+  const CEL = { 2: ["いいね！", 1], 3: ["すごい！", 2], 5: ["やったね！", 3], 8: ["さすがです！", 3], 12: ["かんぺき！", 3] };
+  function celebrateFor(n) { const c = CEL[n]; if (c) makeCel(c[0], c[1]); }
+  function makeCel(text, level) {
+    if (!metrics) return;
+    const B = metrics.board, parts = [];
+    const nConf = level === 1 ? 0 : (level === 2 ? 26 : 54);
+    const cols = ["#D4202C", "#F2C14E", "#FFF3D6", "#C98B1C", "#E8604A"];
+    for (let k = 0; k < nConf; k++) {
+      parts.push({ kind: "conf", x0: B.x + Math.random() * B.w, y0: B.y - Math.random() * B.h * 0.5 - 10,
+        vx: (Math.random() - 0.5) * 30 * dpr, vy: (55 + Math.random() * 70) * dpr, sw: 1.5 + Math.random() * 2, amp: (8 + Math.random() * 16) * dpr,
+        ph: Math.random() * 6.28, w: (7 + Math.random() * 7) * dpr, h: (11 + Math.random() * 9) * dpr, r0: Math.random() * 6.28,
+        vr: (Math.random() - 0.5) * 3, flip: 3 + Math.random() * 4, color: cols[k % cols.length], delay: Math.random() * 0.35, life: 2.0 + Math.random() * 0.8 });
+    }
+    const nSp = level === 1 ? 14 : (level === 2 ? 18 : 24);
+    for (let k = 0; k < nSp; k++) parts.push({ kind: "spark", a: Math.random() * 6.283, r: 0.35 + Math.random() * 0.75, s: (7 + Math.random() * 9) * dpr, ph: Math.random() * 6.28, delay: Math.random() * 0.4, life: 1.1 + Math.random() * 0.7 });
+    cel = { text: text, level: level, t0: performance.now(), dur: 3000, parts: parts };
+    if (soundOn) sndChime(level);
+    kick();
+  }
+
+  /* ---------- 音（外部ファイルなし。全体の音量は小さめ） ---------- */
+  function ensureAudio() {
+    if (!soundOn) return null;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+        audioCtx = new AC(); master = audioCtx.createGain(); master.gain.value = 0.55; master.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    } catch (e) { return null; }
+    return audioCtx;
+  }
+  function beep(freq, dur, type, gain, when) {
+    const ac = ensureAudio(); if (!ac) return;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || "sine"; o.frequency.value = freq; o.connect(g); g.connect(master);
+    const now = ac.currentTime + (when || 0);
+    g.gain.setValueAtTime(gain || 0.05, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    o.start(now); o.stop(now + dur + 0.02);
+  }
+  function thump(when, gain) {
+    const ac = ensureAudio(); if (!ac) return;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sine"; o.connect(g); g.connect(master);
+    const t = ac.currentTime + when;
+    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.24);
+    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+    o.start(t); o.stop(t + 0.34);
+  }
+  function sndSelect() { beep(520, 0.08, "sine", 0.045); }
+  function sndTake() { beep(440, 0.07, "triangle", 0.05); }
+  function sndMatch() { beep(620, 0.12, "sine", 0.06); beep(830, 0.16, "sine", 0.05, 0.09); }
+  function sndNo() { beep(200, 0.12, "sine", 0.035); }
+  function sndPinch() { beep(392, 0.22, "sine", 0.04); beep(311, 0.34, "sine", 0.04, 0.2); }
+  function sndBonus() { thump(0, 0.14); [523, 659, 784, 1046].forEach(function (f, k) { beep(f, 0.25, "triangle", 0.04, 0.12 + k * 0.07); }); }
+  function sndChime(level) {
+    const f = level === 1 ? [784, 988] : (level === 2 ? [784, 988, 1175] : [659, 784, 988, 1319]);
+    f.forEach(function (x, k) { beep(x, 0.3, "sine", 0.045, 0.12 + k * 0.11); });
+  }
+  function sndFanfare() {
+    for (let k = 0; k < 6; k++) thump(k * 0.1, 0.07 + k * 0.014);          /* 太鼓のロール */
+    thump(0.7, 0.2); thump(1.25, 0.2);
+    [[0.7, 523], [0.9, 659], [1.1, 784]].forEach(function (n) { beep(n[1], 0.3, "triangle", 0.05, n[0]); });
+    [[1.3, 1046], [1.3, 784], [1.3, 659]].forEach(function (n) { beep(n[1], 1.1, "triangle", 0.04, n[0]); });
+    [1568, 1976, 2349, 2637, 3136].forEach(function (f, k) { beep(f, 0.4, "sine", 0.02, 1.9 + k * 0.12); });
+  }
+
+  /* ============================================================
+   *  絵（100x100の座標で、太く単純なシルエット）
+   * ============================================================ */
+  function drawIcon(c, id, color, cx, cy, size) {
+    c.save();
+    c.translate(cx, cy); c.scale(size / 100, size / 100); c.translate(-50, -50);
+    c.fillStyle = color; c.strokeStyle = color; c.lineJoin = "round"; c.lineCap = "round";
+    switch (id) {
+      case "chun": icoChun(c); break; case "hatsu": icoHatsu(c); break; case "haku": icoHaku(c); break;
+      case "ichiman": icoIchiman(c); break; case "botan": icoBotan(c, color); break; case "tohro": icoTohro(c, color); break;
+      case "sensu": icoSensu(c, color); break; case "take": icoTake(c, color); break; case "fuku": icoFuku(c); break;
+    }
+    c.restore();
+  }
+  function icoChun(c) { c.lineWidth = 13; c.lineCap = "butt"; c.lineJoin = "miter"; c.strokeRect(19, 30, 62, 40); c.beginPath(); c.moveTo(50, 8); c.lineTo(50, 92); c.stroke(); }
+  function icoHatsu(c) { c.font = "900 96px " + SERIF; c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = 3.5; c.fillText("發", 50, 54); c.strokeText("發", 50, 54); }
+  function icoHaku(c) { c.lineWidth = 10; rrPath(c, 20, 10, 60, 80, 9); c.stroke(); }
+  function icoIchiman(c) {
+    c.lineWidth = 15; c.beginPath(); c.moveTo(16, 33); c.lineTo(84, 33); c.stroke();
+    c.font = "900 50px " + SERIF; c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = 2; c.fillText("萬", 50, 72); c.strokeText("萬", 50, 72);
+  }
+  function icoBotan(c, col) {
+    const cx = 50, cy = 50; c.fillStyle = col;
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; c.beginPath(); c.arc(cx + Math.cos(a) * 27, cy + Math.sin(a) * 27, 17, 0, 6.283); c.fill(); }
+    c.beginPath(); c.arc(cx, cy, 30, 0, 6.283); c.fill();
+    c.fillStyle = "#F9B3D8";
+    for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + 0.3; c.beginPath(); c.arc(cx + Math.cos(a) * 13, cy + Math.sin(a) * 13, 12, 0, 6.283); c.fill(); }
+    c.fillStyle = "#FFD54A"; c.beginPath(); c.arc(cx, cy, 8, 0, 6.283); c.fill();
+  }
+  function icoTohro(c, col) {
+    const cap = "#4A210A";
+    c.strokeStyle = cap; c.lineWidth = 4; c.beginPath(); c.moveTo(50, 3); c.lineTo(50, 14); c.stroke();
+    c.fillStyle = cap; rrPath(c, 30, 12, 40, 11, 3); c.fill();
+    c.fillStyle = col; c.beginPath(); c.ellipse(50, 49, 36, 31, 0, 0, 6.283); c.fill();
+    c.strokeStyle = "#B87400"; c.lineWidth = 3.5;
+    c.beginPath(); c.ellipse(50, 49, 14, 29, 0, 0, 6.283); c.stroke();
+    c.beginPath(); c.moveTo(50, 20); c.lineTo(50, 78); c.stroke();
+    c.fillStyle = cap; rrPath(c, 30, 75, 40, 11, 3); c.fill();
+    c.strokeStyle = "#C8102E"; c.lineWidth = 5; c.beginPath(); c.moveTo(50, 86); c.lineTo(50, 97); c.stroke();
+  }
+  function icoSensu(c, col) {
+    const px = 50, py = 86, R = 66, a0 = -146 * Math.PI / 180, a1 = -34 * Math.PI / 180;
+    c.fillStyle = col; c.beginPath(); c.moveTo(px, py); c.arc(px, py, R, a0, a1); c.closePath(); c.fill();
+    c.strokeStyle = "#FFF2D0"; c.lineWidth = 3.2;
+    [-124, -102, -78, -56].forEach(function (d) {
+      const a = d * Math.PI / 180;
+      c.beginPath(); c.moveTo(px + Math.cos(a) * 14, py + Math.sin(a) * 14); c.lineTo(px + Math.cos(a) * (R - 5), py + Math.sin(a) * (R - 5)); c.stroke();
+    });
+    c.strokeStyle = "#E7B238"; c.lineWidth = 5; c.beginPath(); c.arc(px, py, R - 3, a0 + 0.03, a1 - 0.03); c.stroke();
+    c.fillStyle = "#4A210A"; rrPath(c, 45, 84, 10, 14, 4); c.fill();
+  }
+  function icoTake(c, col) {
+    c.fillStyle = col; rrPath(c, 20, 30, 26, 66, 12); c.fill(); rrPath(c, 54, 6, 26, 90, 12); c.fill();
+    c.strokeStyle = "#FAF0DA"; c.lineWidth = 5; c.lineCap = "butt";
+    [[20, 46], [20, 68], [54, 30], [54, 56], [54, 80]].forEach(function (n) { c.beginPath(); c.moveTo(n[0], n[1] + 3); c.lineTo(n[0] + 26, n[1] + 3); c.stroke(); });
+    c.fillStyle = col;
+    [[80, 22, 0.5], [80, 44, 0.2]].forEach(function (L) {
+      c.save(); c.translate(L[0], L[1]); c.rotate(L[2]); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(16, -14, 34, 0); c.quadraticCurveTo(16, 10, 0, 0); c.fill(); c.restore();
+    });
+    c.save(); c.translate(20, 40); c.rotate(Math.PI - 0.5); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(14, -12, 26, 0); c.quadraticCurveTo(14, 9, 0, 0); c.fill(); c.restore();
+  }
+  function icoFuku(c) {
+    c.font = "900 92px " + SERIF; c.textAlign = "center"; c.textBaseline = "middle";
+    c.lineWidth = 7; c.strokeStyle = "#FFF0B0"; c.strokeText("福", 50, 54);
+    c.lineWidth = 3; c.strokeStyle = "#A00A1E"; c.fillStyle = "#B00B26"; c.fillText("福", 50, 54); c.strokeText("福", 50, 54);
+  }
+  function rrPath(c, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    c.beginPath(); c.moveTo(x + rr, y); c.arcTo(x + w, y, x + w, y + h, rr); c.arcTo(x + w, y + h, x, y + h, rr);
+    c.arcTo(x, y + h, x, y, rr); c.arcTo(x, y, x + w, y, rr); c.closePath();
+  }
+
+  /* ============================================================
+   *  牌の描画（段ごとに地色・厚み・影が変わる）
+   * ============================================================ */
+  const FACE = ["#DFCDA8", "#EEDFC0", "#FAF0DA", "#FFFAEC"];
+  const SIDE = ["#16503C", "#1F6A4F", "#2A8765", "#35A27C"];
+
+  function drawTile(c, tIdx, x, y, w, h, o) {
+    o = o || {};
+    const z = o.z || 0, typ = TYPES[tIdx], bonus = tIdx === BONUS;
+    const r = Math.min(w, h) * 0.13;
+    const thick = w * (0.075 + 0.02 * z), sdx = thick * 0.55, sdy = thick;
+    const tm = (o.t || 0) / 1000;
+    c.save();
+    if (o.alpha != null) c.globalAlpha = o.alpha;
+    if (o.scale && o.scale !== 1) { const mx = x + w / 2, my = y + h / 2; c.translate(mx, my); c.scale(o.scale, o.scale); c.translate(-mx, -my); }
+    /* 影：上の段ほど大きく・濃く・遠くへ */
+    c.save();
+    c.shadowColor = "rgba(0,0,0," + (0.34 + 0.08 * z) + ")";
+    c.shadowBlur = w * (0.05 + 0.05 * z);
+    c.shadowOffsetX = w * (0.03 + 0.035 * z); c.shadowOffsetY = w * (0.06 + 0.05 * z);
+    c.fillStyle = "#000"; rrPath(c, x + sdx, y + sdy, w, h, r); c.fill();
+    c.restore();
+    if (bonus) {   /* ボーナス牌のまわりのやさしい光 */
+      const gp = 0.65 + 0.35 * Math.sin(tm * 2.1);
+      c.save(); c.shadowColor = "rgba(255,205,60," + (0.55 + 0.4 * gp) + ")"; c.shadowBlur = w * (0.28 + 0.18 * gp);
+      c.fillStyle = "#F4C542"; rrPath(c, x, y, w, h, r); c.fill(); c.restore();
+    }
+    c.fillStyle = bonus ? "#8A5A12" : SIDE[Math.min(z, 3)];
+    for (let k = 1; k <= 4; k++) { rrPath(c, x + sdx * k / 4, y + sdy * k / 4, w, h, r); c.fill(); }
+    c.strokeStyle = "rgba(0,0,0,0.45)"; c.lineWidth = Math.max(1, w * 0.012); rrPath(c, x + sdx, y + sdy, w, h, r); c.stroke();
+    /* 表面 */
+    if (bonus) {
+      const g = c.createLinearGradient(x, y, x + w, y + h);
+      g.addColorStop(0, "#FFE9A0"); g.addColorStop(0.5, "#F6C640"); g.addColorStop(1, "#FFDD7A");
+      c.fillStyle = g; c.strokeStyle = "#FFD23A"; c.lineWidth = Math.max(3, w * 0.07);
+    } else {
+      c.fillStyle = FACE[Math.min(z, 3)]; c.strokeStyle = o.free ? "#E2B24A" : "#6B5230";
+      c.lineWidth = o.free ? Math.max(2, w * 0.04) : Math.max(1.5, w * 0.022);
+    }
+    rrPath(c, x, y, w, h, r); c.fill(); c.stroke();
+    if (bonus) { c.strokeStyle = "#B8341A"; c.lineWidth = Math.max(1.5, w * 0.022); rrPath(c, x + w * 0.07, y + h * 0.05, w * 0.86, h * 0.90, r * 0.7); c.stroke(); }
+    else { c.strokeStyle = "rgba(150,105,45,0.40)"; c.lineWidth = Math.max(1, w * 0.014); rrPath(c, x + w * 0.07, y + h * 0.05, w * 0.86, h * 0.90, r * 0.7); c.stroke(); }
+    const iconSize = Math.min(w * 0.84, h * 0.64);
+    drawIcon(c, typ.id, typ.color, x + w / 2, y + h * 0.43, iconSize);
+    const len = typ.label.length, fs = Math.max(9, Math.min(h * 0.115, w / (len * 1.02)));
+    c.fillStyle = typ.text; c.font = "800 " + fs + "px " + SANS; c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText(typ.label, x + w / 2, y + h * 0.885);
+    if (bonus) {   /* ゆっくり流れる光の筋 */
+      c.save(); rrPath(c, x, y, w, h, r); c.clip();
+      const ph = ((tm * 0.45) % 1.6) - 0.3, sx = x + w * ph;
+      const sg = c.createLinearGradient(sx - w * 0.25, y, sx + w * 0.25, y + h * 0.4);
+      sg.addColorStop(0, "rgba(255,255,255,0)"); sg.addColorStop(0.5, "rgba(255,255,255,0.45)"); sg.addColorStop(1, "rgba(255,255,255,0)");
+      c.fillStyle = sg; c.fillRect(x, y, w, h); c.restore();
+    }
+    if (o.free === false) { c.fillStyle = bonus ? "rgba(30,14,6,0.30)" : "rgba(30,14,6,0.46)"; rrPath(c, x, y, w, h, r); c.fill(); }
+    if (o.match) { c.strokeStyle = "#17B866"; c.lineWidth = Math.max(3, w * 0.06); rrPath(c, x - w * 0.02, y - w * 0.02, w + w * 0.04, h + w * 0.04, r); c.stroke(); }
+    if (o.hint != null) {
+      c.save(); c.shadowColor = "rgba(255,214,70," + (0.55 + 0.4 * o.hint) + ")"; c.shadowBlur = w * (0.18 + 0.22 * o.hint);
+      c.strokeStyle = "#FFD23A"; c.lineWidth = Math.max(4, w * (0.07 + 0.03 * o.hint) * (o.strong ? 1.4 : 1));
+      rrPath(c, x - w * 0.02, y - w * 0.02, w + w * 0.04, h + w * 0.04, r); c.stroke(); c.restore();
+    }
+    if (o.glow) {
+      c.save(); c.shadowColor = "rgba(255,226,120," + o.glow + ")"; c.shadowBlur = w * 0.35;
+      c.strokeStyle = "rgba(255,226,120," + o.glow + ")"; c.lineWidth = Math.max(3, w * 0.06);
+      rrPath(c, x - w * 0.02, y - w * 0.02, w + w * 0.04, h + w * 0.04, r); c.stroke(); c.restore();
+    }
+    if (o.red) { c.strokeStyle = "rgba(235,90,70," + o.red + ")"; c.lineWidth = Math.max(4, w * 0.07); rrPath(c, x, y, w, h, r); c.stroke(); }
+    c.restore();
+  }
+
+  /* ============================================================
+   *  レイアウト（縦長の画面いっぱい。手持ちトレイは下部）
+   * ============================================================ */
+  function layoutBoard() {
+    const wrap = $("board-wrap").getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    canvas.width = Math.max(1, Math.floor(wrap.width * dpr)); canvas.height = Math.max(1, Math.floor(wrap.height * dpr));
+    const W = canvas.width, H = canvas.height, pad = Math.round(Math.min(W, H) * 0.022);
+    const cellK = 1.3;
+    const tth = Math.min(H * 0.175, ((W - 2 * pad) / (4 * cellK)) * 4 / 3);
+    const ttw = tth * 3 / 4, trayH = tth * 1.34;
+    const tray = { x: pad, y: H - pad - trayH, w: W - 2 * pad, h: trayH, tw: ttw, th: tth, cell: ttw * cellK };
+    const B = { x: pad, y: pad, w: W - 2 * pad, h: tray.y - 2 * pad };
+    const cols = 7, rows = 4, XS = 1.14, YS = 1.12, LX = 0.10, LY = 0.075;
+    function fit(tw) {
+      const th = tw * 4 / 3;
+      return { tw: tw, th: th, xs: tw * XS, ys: th * YS, lx: tw * LX, ly: th * LY,
+        gw: tw * XS * (cols - 1) + tw + tw * 0.10, gh: th * YS * (rows - 1) + th + tw * 0.13 + th * LY * 2 };
+    }
+    let m = fit(B.w / (XS * (cols - 1) + 1 + 0.10));
+    if (m.gh > B.h) { const per = (YS * (rows - 1) + 1 + LY * 2) * 4 / 3 + 0.13; m = fit(B.h / per); }
+    metrics = { W: W, H: H, pad: pad, board: B, tray: tray, m: m, ox: B.x + (B.w - m.gw) / 2, oy: B.y + (B.h - m.gh) / 2 + m.ly * 2 };
+  }
+  function tileRect(i) {
+    const t = LAYOUT[i], M = metrics, m = M.m;
+    return { x: M.ox + t.x * m.xs - t.z * m.lx, y: M.oy + t.y * m.ys - t.z * m.ly, w: m.tw, h: m.th, z: t.z };
+  }
+  function slotRect(k) {
+    const T = metrics.tray, cx = T.x + T.w / 2 + (k - 1.5) * T.cell;
+    return { x: cx - T.tw / 2, y: T.y + T.h * 0.20, w: T.tw, h: T.th, z: 3 };
+  }
+
+  /* ============================================================
+   *  描画
+   * ============================================================ */
+  function easeOut(p) { return 1 - Math.pow(1 - p, 3); }
+  function drawTray(c, now) {
+    const T = metrics.tray;
+    let sx = 0;
+    if (pinchShake && now - pinchShake < 900) { const q = (now - pinchShake) / 900; sx = Math.sin(q * Math.PI * 6) * T.tw * 0.045 * (1 - q); }
+    c.save(); c.translate(sx, 0);
+    const g = c.createLinearGradient(0, T.y, 0, T.y + T.h);
+    g.addColorStop(0, "#4A1015"); g.addColorStop(1, "#2A070B");
+    c.fillStyle = g; rrPath(c, T.x, T.y, T.w, T.h, T.th * 0.1); c.fill();
+    const pa = pinchAmt;
+    const edge = hand.length >= 4 ? "#FF5A3C" : (pa > 0.05 ? "#FF9A3C" : "#D9B04E");
+    if (pa > 0.05) { c.save(); c.shadowColor = hand.length >= 4 ? "rgba(255,90,60,0.9)" : "rgba(255,150,50,0.85)"; c.shadowBlur = T.th * 0.2 * pa; c.strokeStyle = edge; c.lineWidth = Math.max(4, T.th * 0.05); rrPath(c, T.x, T.y, T.w, T.h, T.th * 0.1); c.stroke(); c.restore(); }
+    else { c.strokeStyle = edge; c.lineWidth = Math.max(3, T.th * 0.03); rrPath(c, T.x, T.y, T.w, T.h, T.th * 0.1); c.stroke(); }
+    c.fillStyle = pa > 0.3 ? "#FFC27A" : "#F6D98A"; c.font = "800 " + Math.max(12, T.th * 0.125) + "px " + SANS;
+    c.textAlign = "left"; c.textBaseline = "middle";
+    c.fillText("手持ち（4まいまで）", T.x + T.th * 0.14, T.y + T.h * 0.105);
+    for (let k = 0; k < HAND_MAX; k++) {
+      const s = slotRect(k);
+      c.save(); c.setLineDash([T.th * 0.06, T.th * 0.05]);
+      c.strokeStyle = "rgba(242,193,78,0.60)"; c.lineWidth = Math.max(2, T.th * 0.02);
+      rrPath(c, s.x - T.tw * 0.04, s.y - T.tw * 0.04, s.w + T.tw * 0.08, s.h + T.tw * 0.08, T.tw * 0.12); c.stroke(); c.restore();
+      c.fillStyle = "rgba(242,193,78,0.5)"; c.font = "800 " + Math.max(12, T.th * 0.2) + "px " + SANS; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(String(k + 1), s.x + s.w / 2, s.y + s.h / 2);
+    }
+    let list = [];
+    const ph = anim && anim.phase;
+    if (anim && anim.info && (ph === "fly" || ph === "pop" || ph === "shake")) {
+      const hb = anim.info.handBefore;
+      list = hb.map(function (t, k) { return { t: t, slot: k, kind: "n" }; });
+      if (ph === "pop") {
+        const p = Math.min(1, (now - anim.t0) / anim.dur);
+        list[anim.info.partnerSlot].kind = "pop"; list[anim.info.partnerSlot].p = p;
+        list.push({ t: anim.info.type, slot: hb.length, kind: "pop", p: p });
+      } else if (ph === "shake" && !anim.info.stuck) {
+        list.push({ t: anim.info.type, slot: Math.min(hb.length, HAND_MAX - 1), kind: "shake", p: Math.min(1, (now - anim.t0) / anim.dur) });
+      } else if (ph === "shake") list.forEach(function (it) { it.kind = "stuck"; it.p = Math.min(1, (now - anim.t0) / anim.dur); });
+    } else list = hand.map(function (t, k) { return { t: t, slot: k, kind: "n" }; });
+    const pulse = (Math.sin(now / 330) + 1) / 2;
+    list.forEach(function (it) {
+      const s = slotRect(it.slot), o = { z: 3, free: true, t: now }; let x = s.x;
+      if (it.kind === "pop") {
+        const p = it.p, sc = p < 0.35 ? 1 + 0.16 * (p / 0.35) : 1.16 * (1 - Math.pow((p - 0.35) / 0.65, 2));
+        o.scale = Math.max(0.01, sc); o.alpha = p < 0.55 ? 1 : Math.max(0, 1 - (p - 0.55) / 0.45); o.glow = Math.min(0.95, 0.4 + p);
+      } else if (it.kind === "shake") { x += Math.sin(it.p * Math.PI * 7) * s.w * 0.06 * (1 - it.p); o.red = 0.9; }
+      else if (it.kind === "stuck") { x += Math.sin(it.p * Math.PI * 6) * s.w * 0.04 * (1 - it.p); o.red = 0.7; }
+      if (it.slot === hintSlot && it.kind === "n") { o.hint = pulse; o.strong = true; }
+      drawTile(c, it.t, x, s.y, s.w, s.h, o);
+    });
+    c.restore();
+  }
+  function drawFlying(c, now) {
+    if (!anim || anim.phase !== "fly") return;
+    const info = anim.info, p = easeOut(Math.min(1, (now - anim.t0) / anim.dur));
+    const tgt = slotRect(info.over ? Math.min(info.slot, HAND_MAX - 1) : info.slot), f = info.from;
+    drawTile(c, info.type, f.x + (tgt.x - f.x) * p, f.y + (tgt.y - f.y) * p, f.w + (tgt.w - f.w) * p, f.h + (tgt.h - f.h) * p, { z: f.z + (3 - f.z) * p, free: true, t: now });
+  }
+  /* ボーナス牌の発動：まわりの牌が吸い込まれるように消え、金色の輪が広がる */
+  function drawBurst(c, now) {
+    if (!anim || anim.phase !== "burst") return;
+    const info = anim.info, p = Math.min(1, (now - anim.t0) / anim.dur), f = info.from;
+    const bx = f.x + f.w / 2, by = f.y + f.h / 2;
+    info.removed.forEach(function (r, k) {
+      const q = Math.max(0, Math.min(1, (p - 0.12 - (k % 5) * 0.03) / 0.7)); if (q >= 1) return;
+      const e = q * q, rr = r.from;
+      const cx = rr.x + rr.w / 2 + (bx - rr.x - rr.w / 2) * e, cy = rr.y + rr.h / 2 + (by - rr.y - rr.h / 2) * e;
+      const sc = 1 - 0.75 * e, w = rr.w * sc, h = rr.h * sc;
+      drawTile(c, r.type, cx - w / 2, cy - h / 2, w, h, { z: rr.z, free: true, alpha: 1 - e * 0.9, t: now, glow: 0.5 * (1 - q) });
+    });
+    const bq = Math.min(1, p / 0.5);
+    drawTile(c, BONUS, f.x - f.w * 0.15 * bq, f.y - f.h * 0.15 * bq, f.w * (1 + 0.3 * bq), f.h * (1 + 0.3 * bq), { z: f.z, free: true, alpha: 1 - Math.max(0, (p - 0.35) / 0.4), t: now });
+    const R = Math.max(metrics.board.w, metrics.board.h) * 0.55;
+    for (let k = 0; k < 2; k++) {
+      const q = Math.max(0, Math.min(1, (p - 0.05 - k * 0.15) / 0.6)); if (q <= 0 || q >= 1) continue;
+      c.save(); c.globalAlpha = 0.7 * (1 - q); c.strokeStyle = "#FFD866"; c.lineWidth = f.w * 0.12 * (1 - q) + 2;
+      c.beginPath(); c.arc(bx, by, R * easeOut(q), 0, 6.283); c.stroke(); c.restore();
+    }
+    for (let k = 0; k < 18; k++) {
+      const a = k * 0.349 + 0.2, q = Math.max(0, Math.min(1, (p - 0.04) / 0.7)); if (q <= 0 || q >= 1) continue;
+      const d = f.w * (0.5 + 2.6 * easeOut(q)), s = f.w * 0.09 * (1 - q);
+      c.save(); c.globalAlpha = 1 - q; c.fillStyle = "#FFE79A"; c.beginPath(); c.arc(bx + Math.cos(a) * d, by + Math.sin(a) * d, s + 1, 0, 6.283); c.fill(); c.restore();
+    }
+  }
+  function drawBanner(c, now) {
+    if (!banner) return;
+    const t = (now - banner.t0) / banner.dur; if (t >= 1) return;
+    const a = t < 0.12 ? t / 0.12 : (t > 0.7 ? Math.max(0, (1 - t) / 0.3) : 1);
+    const B = metrics.board, fs = Math.min(B.w * 0.072, B.h * 0.15);
+    c.save(); c.globalAlpha = a * 0.96; c.translate(B.x + B.w / 2, B.y + B.h * 0.5);
+    c.font = "900 " + fs + "px " + SANS; c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
+    c.lineWidth = fs * 0.16; c.strokeStyle = "#3A0A10"; c.strokeText(banner.text, 0, 0);
+    c.fillStyle = "#FFC27A"; c.fillText(banner.text, 0, 0);
+    c.font = "700 " + fs * 0.42 + "px " + SANS; c.fillStyle = "#FFE9C8"; c.lineWidth = fs * 0.08; c.strokeText("「道具」を つかってみましょう", 0, fs * 0.85); c.fillText("「道具」を つかってみましょう", 0, fs * 0.85);
+    c.restore();
+  }
+  function drawCelebration(c, now) {
+    if (!cel) return;
+    const t = (now - cel.t0) / 1000, B = metrics.board, cx = B.x + B.w / 2, cy = B.y + B.h * 0.46;
+    cel.parts.forEach(function (q) {
+      const tt = t - q.delay; if (tt < 0 || tt > q.life) return;
+      const k = tt / q.life, fade = k < 0.15 ? k / 0.15 : (k > 0.65 ? Math.max(0, (1 - k) / 0.35) : 1);
+      c.save();
+      if (q.kind === "conf") {
+        const x = q.x0 + q.vx * tt + Math.sin(tt * q.sw + q.ph) * q.amp, y = q.y0 + q.vy * tt * 1.5;
+        c.globalAlpha = 0.85 * fade; c.translate(x, y); c.rotate(q.r0 + q.vr * tt);
+        c.scale(Math.max(0.15, Math.abs(Math.cos(tt * q.flip + q.ph))), 1); c.fillStyle = q.color; c.fillRect(-q.w / 2, -q.h / 2, q.w, q.h);
+      } else {
+        const R = Math.min(B.w, B.h) * 0.42;
+        const x = cx + Math.cos(q.a) * R * q.r * (0.6 + 0.4 * k), y = cy + Math.sin(q.a) * R * q.r * 0.6 * (0.6 + 0.4 * k) - tt * 14 * dpr;
+        const tw = 0.55 + 0.45 * Math.sin(tt * 5 + q.ph); c.globalAlpha = 0.9 * fade * tw; c.translate(x, y);
+        const s = q.s * (0.7 + 0.3 * tw); c.fillStyle = "#FFE79A"; c.beginPath();
+        c.moveTo(0, -s); c.quadraticCurveTo(s * 0.14, -s * 0.14, s, 0); c.quadraticCurveTo(s * 0.14, s * 0.14, 0, s);
+        c.quadraticCurveTo(-s * 0.14, s * 0.14, -s, 0); c.quadraticCurveTo(-s * 0.14, -s * 0.14, 0, -s); c.fill();
+      }
+      c.restore();
+    });
+    let a; if (t < 0.18) a = t / 0.18; else if (t < 1.35) a = 1; else a = Math.max(0, 1 - (t - 1.35) / 0.65);
+    if (a <= 0) return;
+    const pop = t < 0.3 ? (0.8 + 0.2 * (1 - Math.pow(1 - t / 0.3, 3)) + 0.06 * Math.sin(t / 0.3 * Math.PI)) : 1;
+    const fs = Math.min(B.w * 0.105, B.h * 0.23) * (cel.level === 1 ? 0.86 : (cel.level === 2 ? 0.95 : 1.05));
+    c.save(); c.translate(cx, cy); c.scale(pop, pop); c.globalAlpha = a;
+    const glow = c.createRadialGradient(0, 0, fs * 0.2, 0, 0, fs * 2.2);
+    glow.addColorStop(0, "rgba(255,214,110," + (0.22 + 0.05 * cel.level) + ")"); glow.addColorStop(1, "rgba(255,214,110,0)");
+    c.fillStyle = glow; c.beginPath(); c.arc(0, 0, fs * 2.2, 0, 6.283); c.fill();
+    c.font = "900 " + fs + "px " + SANS; c.textAlign = "center"; c.textBaseline = "middle";
+    c.lineJoin = "round"; c.lineWidth = fs * 0.13; c.strokeStyle = "#3A0A10"; c.strokeText(cel.text, 0, 0);
+    const tg = c.createLinearGradient(0, -fs * 0.5, 0, fs * 0.5);
+    tg.addColorStop(0, "#FFF0B0"); tg.addColorStop(0.55, "#F7C948"); tg.addColorStop(1, "#E0A020");
+    c.fillStyle = tg; c.fillText(cel.text, 0, 0); c.restore();
+  }
+
+  function draw(now) {
+    if (!metrics || (screenName !== "play" && screenName !== "menu")) return;
+    const c = ctx, W = canvas.width, H = canvas.height;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
+    const order = [];
+    for (let i = 0; i < N; i++) if (has(aLo, aHi, i)) order.push(i);
+    order.sort(function (a, b) { const A = LAYOUT[a], B = LAYOUT[b]; return (A.z - B.z) || (A.y - B.y) || (A.x - B.x); });
+    const pulse = (Math.sin(now / 330) + 1) / 2;
+    for (let k = 0; k < order.length; k++) {
+      const i = order[k], r = tileRect(i);
+      drawTile(c, deal[i], r.x, r.y, r.w, r.h, {
+        z: r.z, free: !!free[i], match: !!matchSet[i] && !anim && !over && !auto, hint: (i === hintTile) ? pulse : null, strong: strongHint && i === hintTile, t: now
+      });
+    }
+    /* ピンチ：画面のまわりをほんの少し暗く、赤みをそえる */
+    if (pinchAmt > 0.01) {
+      const T = metrics.tray, a = pinchAmt;
+      c.save(); c.beginPath(); c.rect(0, 0, W, T.y - metrics.pad * 0.5); c.clip();
+      c.fillStyle = "rgba(20,0,0," + (0.14 * a) + ")"; c.fillRect(0, 0, W, H);
+      const g = c.createRadialGradient(W / 2, T.y * 0.5, Math.min(W, T.y) * 0.3, W / 2, T.y * 0.5, Math.max(W, T.y) * 0.75);
+      g.addColorStop(0, "rgba(120,20,0,0)"); g.addColorStop(1, "rgba(120,20,0," + (0.42 * a) + ")");
+      c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
+    }
+    drawBurst(c, now);
+    drawTray(c, now);
+    drawFlying(c, now);
+    drawBanner(c, now);
+    drawCelebration(c, now);
+  }
+  function pinchTarget() { return over ? 0.6 : (hand.length >= 4 ? 1 : (hand.length >= 3 ? 0.75 : 0)); }
+  function step(now) {
+    if (anim && now - anim.t0 >= anim.dur) { const a = anim; anim = null; endPhase(a.phase, a.info); }
+    if (cel && now - cel.t0 > cel.dur) cel = null;
+    if (banner && now - banner.t0 > banner.dur) banner = null;
+    const dt = Math.min(0.1, (now - (lastFrame || now)) / 1000); lastFrame = now;
+    const target = pinchTarget();
+    pinchAmt += (target - pinchAmt) * Math.min(1, dt * 4.5); if (Math.abs(target - pinchAmt) < 0.01) pinchAmt = target;
+  }
+  function needFrame() { return !!(anim || cel || banner || hintTile >= 0 || Math.abs(pinchTarget() - pinchAmt) > 0.01 || (pinchShake && performance.now() - pinchShake < 900)); }
+  function bonusAlive() { for (let i = 0; i < N; i++) if (deal[i] === BONUS && has(aLo, aHi, i)) return true; return false; }
+  function frame(now) {
+    raf = 0; step(now); draw(now); lastFrame = now;
+    if (needFrame()) raf = requestAnimationFrame(frame);
+    else if (screenName === "play" && bonusAlive() && !slowTimer) {
+      slowTimer = setTimeout(function () { slowTimer = 0; if (!raf) raf = requestAnimationFrame(frame); }, 80);
+    }
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+  let QUIET = false;
+  function render() { if (QUIET) return; draw(performance.now()); if (needFrame() || bonusAlive()) kick(); }
+
+  /* ============================================================
+   *  クリア：豪華な演出
+   * ============================================================ */
+  function onCleared() {
+    clearTimeout(idleTimer);
+    stats.clears++;
+    const got = nextItemFromBag(); items[got]++;
+    saveAll(true);
+    const go = function () {
+      $("clear-main").textContent = (stats.clears % 2 === 1) ? "よくできました！" : "みごと！";
+      $("clear-count").textContent = "クリア　" + stats.clears + "かいめ";
+      $("clear-reward").innerHTML = "どうぐを もらいました<br><b>" + ITEM_NAMES[got] + "</b>　× 1<br><span style='font-size:0.8em;opacity:.85'>（いま " + items[got] + "こ もっています）</span>";
+      show("clear"); fxStart(); sndFanfare();
+    };
+    render(); updateHUD();
+    if (SCALE === 0) go(); else { clearTimer = setTimeout(go, 900); }
+  }
+  const fx = { run: false, raf: 0, t0: 0, w: 0, h: 0, d: 1, conf: [], floats: [], bursts: [] };
+  function fxStop() { fx.run = false; if (fx.raf) { cancelAnimationFrame(fx.raf); fx.raf = 0; } }
+  function fxStart() {
+    const cv = $("fx"), r = $("clear").getBoundingClientRect();
+    fx.d = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.max(1, Math.floor(r.width * fx.d)); cv.height = Math.max(1, Math.floor(r.height * fx.d));
+    fx.w = cv.width; fx.h = cv.height; fx.t0 = performance.now(); fx.run = true;
+    const U = Math.min(fx.w, fx.h) / 800;
+    const cols = ["#D4202C", "#F2C14E", "#FFF3D6", "#E8604A", "#FFD866", "#FF8FB8"];
+    fx.conf = []; for (let k = 0; k < 110; k++) fx.conf.push({ x: Math.random() * fx.w, y0: Math.random() * (fx.h + 80), vy: (50 + Math.random() * 80) * U, sw: 1 + Math.random() * 2, amp: (10 + Math.random() * 30) * U, ph: Math.random() * 6.28, w: (7 + Math.random() * 8) * U, h: (12 + Math.random() * 10) * U, vr: (Math.random() - 0.5) * 3, flip: 2 + Math.random() * 4, color: cols[k % cols.length] });
+    fx.floats = []; for (let k = 0; k < 9; k++) fx.floats.push({ type: k === 8 ? BONUS : k % NT, x: (0.08 + 0.84 * ((k * 0.37) % 1)) * fx.w, y0: Math.random() * fx.h, vy: (28 + Math.random() * 30) * U, amp: (14 + Math.random() * 22) * U, sw: 0.5 + Math.random() * 0.8, ph: Math.random() * 6.28, s: (74 + Math.random() * 30) * U, rot: 0.25 + Math.random() * 0.25 });
+    const pal = [["#FFD866", "#FFF3D6"], ["#FF6A5A", "#FFD0A0"], ["#FFE08A", "#FF9AC0"], ["#FFFFFF", "#F2C14E"]];
+    fx.bursts = []; let tt = 0.5;
+    for (let k = 0; k < 400; k++) { fx.bursts.push({ t: tt, x: (0.15 + Math.random() * 0.7) * fx.w, y: (0.12 + Math.random() * 0.4) * fx.h, hue: pal[k % 4], n: 44 + Math.floor(Math.random() * 18), sp: (150 + Math.random() * 120) * U }); tt += 0.85 + Math.random() * 0.7; }
+    if (fx.raf) cancelAnimationFrame(fx.raf);
+    fx.raf = requestAnimationFrame(fxFrame);
+  }
+  function fxFrame(now) {
+    if (!fx.run) return;
+    const c = $("fx").getContext("2d"), W = fx.w, H = fx.h, t = (now - fx.t0) / 1000, U = Math.min(W, H) / 800;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
+    /* 全体をつつむ、ゆっくりした金色の光（3秒周期のやわらかい強弱） */
+    const gl = 0.5 + 0.5 * Math.sin(t * 2.1);
+    const g = c.createRadialGradient(W / 2, H * 0.4, 20, W / 2, H * 0.4, Math.max(W, H) * 0.75);
+    g.addColorStop(0, "rgba(255,210,100," + (0.30 + 0.12 * gl) + ")"); g.addColorStop(0.5, "rgba(255,170,60,0.10)"); g.addColorStop(1, "rgba(255,170,60,0)");
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.save(); c.translate(W / 2, H * 0.4); c.rotate(t * 0.06);
+    for (let k = 0; k < 14; k++) { c.rotate(Math.PI * 2 / 14); c.fillStyle = "rgba(255,214,120,0.07)"; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.max(W, H), -Math.max(W, H) * 0.08); c.lineTo(Math.max(W, H), Math.max(W, H) * 0.08); c.closePath(); c.fill(); }
+    c.restore();
+    /* 牌が舞う */
+    fx.floats.forEach(function (f) {
+      const span = H + f.s * 2, y = H + f.s - (((f.y0 + f.vy * t) % span) + span) % span, x = f.x + Math.sin(t * f.sw + f.ph) * f.amp, rot = Math.sin(t * f.sw * 0.8 + f.ph) * f.rot;
+      c.save(); c.translate(x, y); c.rotate(rot); drawTile(c, f.type, -f.s * 0.375, -f.s * 0.5, f.s * 0.75, f.s, { z: 2, free: true, t: now, alpha: 0.7 }); c.restore();
+    });
+    /* 花火（0.85〜1.5秒おき。画面全体はひからせない） */
+    fx.bursts.forEach(function (b) {
+      const tt = t - b.t; if (tt < 0 || tt > 2.4) return;
+      for (let k = 0; k < b.n; k++) {
+        const a = k / b.n * 6.283 + (k % 2) * 0.07, sp = b.sp * (0.55 + 0.45 * ((k * 7) % 5) / 4), dd = 1.6;
+        const e = (1 - Math.exp(-dd * tt)) / dd, x = b.x + Math.cos(a) * sp * e, y = b.y + Math.sin(a) * sp * e + 120 * U * (tt * tt) * 0.5;
+        const life = tt / 2.4, al = life < 0.1 ? life / 0.1 : Math.max(0, 1 - (life - 0.35) / 0.65);
+        c.fillStyle = b.hue[k % 2]; c.globalAlpha = al;
+        c.beginPath(); c.arc(x, y, Math.max(1, (4.5 * U) * (1 - life * 0.6)), 0, 6.283); c.fill();
+        const t2 = Math.max(0, tt - 0.05), e2 = (1 - Math.exp(-dd * t2)) / dd, x2 = b.x + Math.cos(a) * sp * e2, y2 = b.y + Math.sin(a) * sp * e2 + 120 * U * (t2 * t2) * 0.5;
+        c.globalAlpha = al * 0.4; c.beginPath(); c.arc(x2, y2, Math.max(1, 3 * U), 0, 6.283); c.fill();
+      }
+      c.globalAlpha = 1;
+    });
+    /* 紙吹雪（ずっと降りつづける） */
+    fx.conf.forEach(function (p) {
+      const span = H + 80, y = (((p.y0 + p.vy * t) % span) + span) % span - 40, x = p.x + Math.sin(t * p.sw + p.ph) * p.amp;
+      c.save(); c.globalAlpha = 0.88; c.translate(x, y); c.rotate(p.vr * t + p.ph); c.scale(Math.max(0.15, Math.abs(Math.cos(t * p.flip + p.ph))), 1);
+      c.fillStyle = p.color; c.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); c.restore();
+    });
+    fx.raf = requestAnimationFrame(fxFrame);
+  }
+
+  /* ============================================================
+   *  入力
+   * ============================================================ */
+  function hitTest(cssX, cssY) {
+    const r = canvas.getBoundingClientRect();
+    const x = (cssX - r.left) * (canvas.width / r.width), y = (cssY - r.top) * (canvas.height / r.height);
+    let best = -1, bz = -1;
+    for (let i = 0; i < N; i++) {
+      if (!has(aLo, aHi, i)) continue;
+      const q = tileRect(i), z = LAYOUT[i].z;
+      if (x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h && z >= bz) { best = i; bz = z; }
+    }
+    return best;
+  }
+  canvas.addEventListener("pointerdown", function (ev) {
+    ev.preventDefault(); if (!metrics) return; ensureAudio();
+    const i = hitTest(ev.clientX, ev.clientY); if (i >= 0) onTapTile(i);
+  });
+  canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+  function refreshTitle() {
+    const saved = validGame(savedGame);
+    el.cont.classList.toggle("hidden", !saved);
+    el.start.textContent = saved ? "あたらしくはじめる" : "はじめる";
+    el.start.classList.toggle("gold", !saved);
+    $("title-stats").textContent = stats.clears > 0 ? ("これまでの クリア　" + stats.clears + "かい") : "";
+  }
+  $("btn-start").addEventListener("click", function () { ensureAudio(); savedGame = null; startGame(false); });
+  $("btn-continue").addEventListener("click", function () { ensureAudio(); if (validGame(savedGame)) restoreGame(savedGame); else startGame(false); });
+  $("btn-hint").addEventListener("click", function () { ensureAudio(); hint(); });
+  $("btn-undo").addEventListener("click", undo);
+  ITEM_IDS.forEach(function (id) { $("it-" + id).addEventListener("click", function () { ensureAudio(); useItem(id); }); });
+  $("btn-menu").addEventListener("click", function () { show("menu"); el.sound.textContent = soundOn ? "おと　あり" : "おと　なし"; });
+  $("btn-resume").addEventListener("click", function () { show("play"); layoutBoard(); render(); resetIdle(); if (over) el.over.classList.remove("hidden"); });
+  $("btn-restart").addEventListener("click", function () { startGame(true); });
+  $("btn-new").addEventListener("click", function () { startGame(false); });
+  $("btn-sound").addEventListener("click", function () {
+    soundOn = !soundOn; el.sound.textContent = soundOn ? "おと　あり" : "おと　なし";
+    if (soundOn) { ensureAudio(); sndSelect(); } saveAll(false);
+  });
+  $("btn-totitle").addEventListener("click", function () {
+    clearTimeout(idleTimer); const o = lsGet(); savedGame = o && o.game; refreshTitle(); show("title");
+  });
+  $("btn-again").addEventListener("click", function () { startGame(true); });
+  $("btn-next").addEventListener("click", function () { startGame(false); });
+  $("btn-back2").addEventListener("click", back2);
+  $("btn-restartall").addEventListener("click", restartAll);
+
+  function relayout() { if (screenName === "play") { layoutBoard(); render(); } }
+  window.addEventListener("resize", relayout);
+  window.addEventListener("orientationchange", function () { setTimeout(relayout, 300); });
+  document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+  document.addEventListener("dblclick", function (e) { e.preventDefault(); });
+
+  function drawSamples() {
+    el.samples.innerHTML = "";
+    [0, 8, 4].forEach(function (idx) {
+      const c = document.createElement("canvas"), w = 92, h = 123;
+      c.width = (w + 14) * 2; c.height = (h + 14) * 2; c.style.width = (w + 14) + "px"; c.style.height = (h + 14) + "px";
+      const cx = c.getContext("2d"); cx.scale(2, 2); drawTile(cx, idx, 3, 3, w, h, { z: 2, free: true, t: 600 });
+      el.samples.appendChild(c);
+    });
+  }
+
+  /* ============================================================
+   *  起動・検査用フック
+   * ============================================================ */
+  window.__yasa = {
+    N: N, NT: NT, BONUS: BONUS, TYPES: TYPES,
+    state: function () { return { lo: aLo, hi: aHi, alive: aliveCount(), hand: hand.slice(), streak: streak, over: over, overKind: overKind, hist: history.length, busy: busy(), screen: screenName, hintTile: hintTile, celText: cel && cel.text, deal: deal.slice(), pinchOn: pinchOn, pinchAmt: pinchAmt, banner: banner && banner.text, auto: !!auto }; },
+    snapshotHistory: function () { return history.map(function (h) { return { lo: h.lo, hi: h.hi, hand: h.hand.slice(), streak: h.streak }; }); },
+    freeTiles: function () { const o = []; for (let i = 0; i < N; i++) if (free[i]) o.push(i); return o; },
+    tap: function (i) { return onTapTile(i); },
+    tileCenter: function (i) { const r = tileRect(i), b = canvas.getBoundingClientRect(); return { x: b.left + (r.x + r.w / 2) / canvas.width * b.width, y: b.top + (r.y + r.h / 2) / canvas.height * b.height }; },
+    nextMove: function () { return nextMove(aLo, aHi, handMaskOf(hand), false); },
+    solvable: function () { return solvableNow(aLo, aHi, handMaskOf(hand)); },
+    newGame: function () { startGame(false); },
+    genCheck: function () {
+      const g = generateDeal(); const saved = deal; deal = g.deal.slice();
+      const cnt = new Array(9).fill(0); g.deal.forEach(function (v) { cnt[v]++; });
+      const r = { maxHand: g.maxHand, bonusCount: cnt[BONUS], counts: cnt.slice(0, 8), evenCounts: cnt.slice(0, 8).every(function (x) { return x % 2 === 0; }), total: g.deal.length, solvable: solvableNow(ALL_LO, ALL_HI, 0) };
+      deal = saved; return r;
+    },
+    setScale: function (s) { SCALE = s; },
+    back2: back2, restartAll: restartAll, undo: undo, hint: hint,
+    useItem: useItem, items: function () { return Object.assign({}, items); }, setItems: function (o) { items = Object.assign(items, o); updateHUD(); },
+    overVisible: function () { return !el.over.classList.contains("hidden"); },
+    clearVisible: function () { return el.clear.classList.contains("hidden") === false; },
+    celebrate: function (n) { celebrateFor(n); }, setStreak: function (n) { streak = n; updateHUD(); },
+    stats: function () { return Object.assign({}, stats); }, render: function () { render(); },
+    bonusTiles: function () { const o = []; for (let i = 0; i < N; i++) if (deal[i] === BONUS) o.push(i); return o; },
+    isStuck: function () { return isStuck(); }, debugSet: function (lo, hi, h, hist) { aLo = lo; aHi = hi; hand = h.slice(); history = (hist || []).map(function (x) { return { lo: x.lo, hi: x.hi, hand: x.hand.slice(), streak: 0 }; }); resetStateFlags(); recompute(); updateHUD(); render(); },
+    quiet: function (q) { QUIET = !!q; }, forceOver: function (k) { showOver(k || 'fifth'); },
+    forceClear: function () { aLo = 0; aHi = 0; hand = []; recompute(); onCleared(); }
+  };
+
+  function boot() {
+    savedGame = loadStore();
+    drawSamples(); refreshTitle();
+    const q = location.search;
+    if (/\bgallery=1\b/.test(q)) runGallery();
+    else if (/\bplay=1\b/.test(q)) startGame(false);
+  }
+  function runGallery() {
+    show("play"); $("side").style.display = "none"; $("msg").textContent = "8種類 + ボーナス牌「福」";
+    $("remain").textContent = ""; $("streak").textContent = "";
+    const go = function () {
+      const wrap = $("board-wrap").getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      canvas.width = Math.floor(wrap.width * dpr); canvas.height = Math.floor(wrap.height * dpr);
+      const W = canvas.width, H = canvas.height, c = ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
+      const cols = 3, rows = 3, gap = Math.min(W, H) * 0.04;
+      let tw = (W - gap * (cols + 1)) / cols, th = tw * 4 / 3;
+      if (rows * th + (rows + 1) * gap > H) { th = (H - gap * (rows + 1)) / rows; tw = th * 3 / 4; }
+      const ox = (W - (cols * tw + (cols - 1) * gap)) / 2, oy = (H - (rows * th + (rows - 1) * gap)) / 2;
+      TYPES.forEach(function (_, i) { drawTile(c, i, ox + (i % cols) * (tw + gap), oy + Math.floor(i / cols) * (th + gap), tw * 0.94, th * 0.94, { z: 2, free: true, t: 800 }); });
+    };
+    go(); window.addEventListener("resize", go);
+  }
+  boot();
+})();
+</script>
+
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>
