@@ -324,10 +324,136 @@
    * ============================================================ */
   let deal = new Array(N).fill(0);
   const SOLUTION_HAND_CAP = 3;
-  const GEN = { pairRate: 0.55, spread: true };   /* pairRate：手持ちとそろう絵をすぐ置く確率（小さいほど、手持ちを長くためる場面が増える）／spread：同じ絵を近くにかためない */
+  const GEN = { pairRate: 0.55, spread: true, scenes: true, minScenes: 2, doubleRate: 0.7, needHand2: true, cap1Budget: 100000 };
+  let lastGen = null; const FAIL = {};  /* 失敗の理由の数（テスト用） */
+  function fail(w) { FAIL[w] = (FAIL[w] || 0) + 1; }   /* 直近の配牌の情報（テスト用。保存データには入れない） */   /* pairRate：手持ちとそろう絵をすぐ置く確率（小さいほど、手持ちを長くためる場面が増える）／spread：同じ絵を近くにかためない */
+
+
+  /* ============================================================
+   * テクニック場面
+   *   「手持ちの牌B（上の段）を、いったん手持ちに入れて下をひらく」場面を、配牌に2〜4か所まぜる。
+   *   下の牌A2のペアA1は見えているのに、A2の上にBがのっていてそろえられない。
+   *   Bの同じ絵は、このときまだ取れない所にしかない → Bを手持ちに入れて(1つ使う)、A1を取って(もう1つ使う)、A2でそろえる。
+   *   まれに、A2の上に2枚のっている形（手持ちを3つ使う）も1か所まぜる。
+   * ============================================================ */
+  const ABOVE_L = ABOVE.map(function (a) { const o = []; for (let i = 0; i < N; i++) if (a[i >> 5] & (1 << (i & 31))) o.push(i); return o; });
+  const SCENE_WIN = 7, DRAIN = 5;   /* DRAIN：場面の直前、手持ちを空けておくために使う手数 */
+
+  /* 「上に2枚のっている牌」の場面を作るため、取る順番の一部を入れかえる（B1, B2, A1, A2 を続けて取る順にする。入れかえたあとも、毎回「取れる牌」だけを取る順になっているか確かめる） */
+  function forceDouble(order, bonusSet) {
+    const posOf = new Array(N); order.forEach(function (p, k) { posOf[p] = k; });
+    const A2s = shuffle(order.slice(8));
+    for (let q = 0; q < A2s.length && q < 40; q++) {
+      const A2 = A2s[q]; if (bonusSet[A2]) continue;
+      const ups = ABOVE_L[A2].slice().sort(function (a, b) { return posOf[a] - posOf[b]; });
+      if (ups.length < 2) continue;
+      const B1 = ups[ups.length - 2], B2 = ups[ups.length - 1];
+      if (bonusSet[B1] || bonusSet[B2] || posOf[B1] > posOf[A2] - 1) continue;
+      const head = order.slice(0, posOf[B1] + 1);
+      let m = fullMask(); head.forEach(function (t) { m = clr(m, t); });
+      if (!has(m, B2) || !isFreeM(B2, m)) continue;
+      m = clr(m, B2);
+      const pool = freeListM(m).filter(function (t) { return t !== A2 && !bonusSet[t] && t !== B1 && t !== B2; });
+      shuffle(pool);
+      let A1 = -1;
+      for (let r = 0; r < pool.length; r++) { if (isFreeM(A2, clr(m, pool[r]))) { A1 = pool[r]; break; } }
+      if (A1 < 0) continue;
+      const used = {}; head.concat([B2, A1, A2]).forEach(function (t) { used[t] = true; });
+      const rest = order.filter(function (t) { return !used[t]; });
+      const no = head.concat([B2, A1, A2], rest);
+      let mm = fullMask(), good = no.length === N;
+      for (let k = 0; good && k < N; k++) { if (!isFreeM(no[k], mm)) good = false; mm = clr(mm, no[k]); }
+      if (good) return no;
+    }
+    return null;
+  }
+
+  function planScenes(order, bonusSet, Ms) {
+    const posOf = new Array(N); order.forEach(function (p, k) { posOf[p] = k; });
+    const singles = [], doubles = [];
+    const noBonus = function (a, b) { for (let k = Math.max(0, a - DRAIN); k <= b; k++) if (bonusSet[order[k]]) return false; return true; };
+    for (let kA2 = 3; kA2 < N; kA2++) {
+      const A2 = order[kA2]; if (bonusSet[A2]) continue;
+      const ups = ABOVE_L[A2].filter(function (j) { return !bonusSet[j] && posOf[j] < kA2 && kA2 - posOf[j] <= SCENE_WIN; });
+      ups.forEach(function (B) {
+        const kB = posOf[B];
+        if (kA2 - kB < 2) return;
+        if (isFreeM(A2, Ms[kB]) || !isFreeM(A2, Ms[kB + 1])) return;      /* Bが「最後のふた」 */
+        if (!noBonus(kB, kA2)) return;
+        singles.push({ B: [B], kB: [kB], A2: A2, kA2: kA2, first: kB });
+        ups.forEach(function (B1) {
+          const k1 = posOf[B1]; if (k1 !== kB - 1 || kA2 - kB !== 2 || ups.indexOf(B1) < 0) return;   /* ぎゅっと続く形だけ（B1・B2・A1・A2が連続） */
+          if (isFreeM(A2, Ms[k1 + 1])) return;                              /* B1だけでは開かない */
+          doubles.push({ B: [B1, B], kB: [k1, kB], A2: A2, kA2: kA2, first: k1 });
+        });
+      });
+    }
+    const want = 4;
+    const out = [], usedTile = {};
+    const overlap = function (c) { return out.some(function (o) { return !(c.kA2 + DRAIN + 1 < o.first || o.kA2 + DRAIN + 1 < c.first); }); };
+    const clash = function (c) { return c.B.concat([c.A2]).some(function (t) { return usedTile[t]; }); };
+    const take = function (c) {
+      /* A1：Bのあと、A2より前にとる、ふつうの牌（A1も「その時点で取れる牌」） */
+      const lastB = c.kB[c.kB.length - 1], choices = [];
+      for (let k = lastB + 1; k < c.kA2; k++) { const t = order[k]; if (!bonusSet[t] && !usedTile[t]) choices.push(k); }
+      if (!choices.length) return false;
+      const kA1 = choices[Math.floor(Math.random() * choices.length)];
+      const sc = { kind: c.B.length > 1 ? "double" : "single", B: c.B.slice(), kB: c.kB.slice(), A1: order[kA1], kA1: kA1, A2: c.A2, kA2: c.kA2, first: c.first, X: -1, Y: -1, T: -1 };
+      out.push(sc); sc.B.concat([sc.A1, sc.A2]).forEach(function (t) { usedTile[t] = true; });
+      return true;
+    };
+    if (doubles.length) {
+      const L = shuffle(doubles.slice());
+      for (let q = 0; q < L.length && out.length < 1; q++) if (!overlap(L[q]) && !clash(L[q])) take(L[q]);
+    }
+    const L2 = shuffle(singles.slice());
+    for (let q = 0; q < L2.length && out.length < want; q++) { if (!overlap(L2[q]) && !clash(L2[q])) take(L2[q]); }
+    out.sort(function (a, b) { return a.first - b.first; });
+    return out;
+  }
+
+
+  /* 場面の検査：配牌が決まったあとで、もう一度、条件を数え直す */
+  function verifyScene(d, order, sc, Ms) {
+    const posOf = {}; order.forEach(function (p, k) { posOf[p] = k; });
+    const lastB = sc.B[sc.B.length - 1], kLast = posOf[lastB];
+    if (!(ABOVE_L[sc.A2].indexOf(lastB) >= 0 && sc.B.every(function (b) { return ABOVE_L[sc.A2].indexOf(b) >= 0; }))) return false;   /* BはA2の上 */
+    if (isFreeM(sc.A2, Ms[kLast]) || !isFreeM(sc.A2, Ms[kLast + 1])) return false;                                                     /* Bを取ると、A2がひらく */
+    if (d[sc.A1] !== d[sc.A2] || d[sc.A1] === BONUS) return false;                                                                      /* A1とA2は同じ絵 */
+    const types = sc.B.map(function (b) { return d[b]; });
+    if (types.some(function (t) { return t === d[sc.A1] || t === BONUS; }) || (types.length === 2 && types[0] === types[1])) return false;
+    if (!(posOf[sc.A1] > kLast && posOf[sc.A1] < posOf[sc.A2])) return false;
+    /* Bの絵・A1の絵は、場面の間、ほかでそろえられない（そのとき取れる牌にも、場面が終わるまでの牌にも無い） */
+    const ts = types.concat([d[sc.A1]]);
+    for (let i = 0; i < N; i++) {
+      if (sc.B.indexOf(i) >= 0 || i === sc.A1 || i === sc.A2) continue;
+      if (ts.indexOf(d[i]) < 0 || posOf[i] < sc.kB[0]) continue;
+      if (posOf[i] <= sc.kA2) return false;
+      if (isFreeM(i, Ms[kLast + 1]) || isFreeM(i, Ms[sc.kA1])) return false;
+    }
+    return true;
+  }
+
+
+  /* 「牌targetを取れるところまで、手持ちをcap個以内で進められるか」を、全部しらべる（yes / no / unknown） */
+  function reachRemoved(target, m0, hm0, cap, nodeBudget) {
+    const seen = new Set(); let nodes = 0, unk = false;
+    const go = function (m, hm) {
+      if (!has(m, target)) return true;
+      const key = keyM(m) + "#" + hm; if (seen.has(key)) return false; seen.add(key);
+      if (++nodes > nodeBudget) { unk = true; return false; }
+      const fr = freeListM(m);
+      for (let k = 0; k < fr.length; k++) { const bit = 1 << deal[fr[k]]; if (hm & bit) return go(clr(m, fr[k]), hm & ~bit); }
+      if (popcount(hm) >= cap) return false;
+      for (let k = 0; k < fr.length; k++) if (go(clr(m, fr[k]), hm | (1 << deal[fr[k]]))) return true;
+      return false;
+    };
+    const r = go(m0, hm0); return r ? "yes" : (unk ? "unknown" : "no");
+  }
 
   function generateDeal() {
-    for (let attempt = 0; attempt < 800; attempt++) {
+    const need = GEN.scenes ? [2, 3, 3, 3, 4][Math.floor(Math.random() * 5)] : 0;
+    for (let attempt = 0; attempt < 1500; attempt++) {
       const cand = [];
       for (let i = 0; i < N; i++) if (LAYOUT[i].z >= 1) cand.push(i);
       shuffle(cand);
@@ -352,6 +478,22 @@
         order.push(i); m = clr(m, i);
       }
       if (order.length !== N) continue;
+      let scenes = [], Ms = null;
+      if (GEN.scenes) {
+        if (Math.random() < GEN.doubleRate) { const no = forceDouble(order, bonusSet); if (no) { order.length = 0; no.forEach(function (t) { order.push(t); }); } }
+        Ms = [fullMask()]; for (let k = 0; k < N; k++) Ms.push(clr(Ms[k], order[k]));
+        scenes = planScenes(order, bonusSet, Ms);
+        /* 1局の場面数：2〜4か所（3か所が多め）。なかなか出来ないときは2か所まで下げる */
+        if (scenes.length > need) { scenes.sort(function (a, b) { return (b.kind === "double") - (a.kind === "double") || Math.random() - 0.5; }); scenes = scenes.slice(0, need).sort(function (a, b) { return a.first - b.first; }); }
+        if (attempt >= 1200) scenes = [];
+        if (scenes.length < (attempt < 250 ? need : attempt < 800 ? Math.min(need, GEN.minScenes) : attempt < 1200 ? 1 : 0)) { fail("plan"); continue; }
+      }
+      const evAt = {};
+      scenes.forEach(function (sc, si) {
+        sc.kB.forEach(function (k, bi) { evAt[k] = { sc: sc, role: bi === 0 ? "X" : "Y" }; });
+        evAt[sc.kA1] = { sc: sc, role: "A1" }; evAt[sc.kA2] = { sc: sc, role: "A2" };
+      });
+      const reserved = {};   /* 型 → この順番まで、ほかの牌には使わない */
 
       /* 通常柄19種：10種は6枚、9種は4枚。福は4枚。合計100枚 */
       const counts = new Array(NT).fill(0);
@@ -361,24 +503,54 @@
       for (let k = 0; k < N; k++) {
         const pos = order[k];
         let t = -1;
-        if (bonusSet[pos]) {
+        const ev = evAt[k];
+        if (ev) {
+          const sc = ev.sc;
+          if (ev.role === "A2") { t = sc.T; }
+          else {
+            if (hand.size >= SOLUTION_HAND_CAP || (ev.sc.kind === "double" && ev.role === "X" && hand.size > 0)) { ok = false; fail("capEv"); break; }
+            const pool = [];
+            for (let u = 0; u < NT; u++) if (counts[u] >= 2 && !hand.has(u) && reserved[u] === undefined) pool.push(u);
+            const far = pool.filter(function (u) { const adj = ADJ[pos]; for (let q = 0; q < adj.length; q++) if (d[adj[q]] === u) return false; return true; });
+            const L = far.length ? far : pool;
+            if (!L.length) { ok = false; fail("pool"); break; }
+            t = L[Math.floor(Math.random() * L.length)];
+            if (ev.role === "X") { sc.X = t; sc.H = Array.from(hand); } else if (ev.role === "Y") sc.Y = t; else sc.T = t;
+            reserved[t] = sc.kA2;
+          }
+          counts[t]--;
+        } else if (bonusSet[pos]) {
           t = BONUS;
         } else {
           const inHand = [], fresh = [];
-          for (let u = 0; u < NT; u++) { if (counts[u] <= 0) continue; if (hand.has(u)) inHand.push(u); else fresh.push(u); }
-          const canFresh = fresh.length > 0 && hand.size < SOLUTION_HAND_CAP;
+          /* テクニック場面で使う絵は、場面が終わるまで他の牌に使わない。終わったあとも、場面のときに取れた牌には使わない（すぐそろえて消せてしまうため） */
+          const banned = function (u) {
+            for (let q = 0; q < scenes.length; q++) {
+              const sc = scenes[q];
+              if (k <= sc.kB[0] || (u !== sc.X && u !== sc.T && u !== sc.Y)) continue;
+              if (k <= sc.kA2) return true;
+              if (isFreeM(pos, Ms[sc.kB[sc.kB.length - 1] + 1]) || isFreeM(pos, Ms[sc.kA1])) return true;
+            }
+            return false;
+          };
+          for (let u = 0; u < NT; u++) { if (counts[u] <= 0 || (scenes.length && banned(u))) continue; if (hand.has(u)) inHand.push(u); else fresh.push(u); }
+          /* これから場面で使う手持ちの数ぶんは、あけておく */
+          let pending = 0;
+          for (let q = 0; q < scenes.length; q++) { const sc = scenes[q]; if (k >= (sc.kind === "double" ? sc.first : sc.first - DRAIN) && k < sc.kA1) { sc.kB.forEach(function (kb) { if (kb > k) pending++; }); pending++; } }
+          const drain = scenes.some(function (sc) { return k >= sc.first - DRAIN && k < sc.first; });
+          const canFresh = fresh.length > 0 && hand.size + pending < SOLUTION_HAND_CAP;
           /* 同じ絵は、なるべく近くに置かない（近くに同じ絵があるときは、別の絵をえらぶ） */
           const nearSame = function (u) { const adj = ADJ[pos]; for (let q = 0; q < adj.length; q++) if (d[adj[q]] === u) return true; return false; };
           const choose = function (list) { const far = GEN.spread ? list.filter(function (u) { return !nearSame(u); }) : list; const L = far.length ? far : []; return L.length ? L[Math.floor(Math.random() * L.length)] : -1; };
-          let wantHand = inHand.length > 0 && (!canFresh || Math.random() < GEN.pairRate);
+          let wantHand = inHand.length > 0 && (!canFresh || drain || Math.random() < GEN.pairRate);
           if (wantHand) { t = choose(inHand); if (t < 0 && canFresh) t = choose(fresh); if (t < 0) t = inHand[Math.floor(Math.random() * inHand.length)]; }
           else if (canFresh) { t = choose(fresh); if (t < 0 && inHand.length) t = choose(inHand); if (t < 0) t = fresh[Math.floor(Math.random() * fresh.length)]; }
-          if (t < 0) { ok = false; break; }
+          if (t < 0) { ok = false; fail("noType"); break; }
           counts[t]--;
         }
         if (t === BONUS) {
           if (hand.has(BONUS)) hand.delete(BONUS);
-          else if (hand.size >= SOLUTION_HAND_CAP) { ok = false; break; }
+          else if (hand.size >= SOLUTION_HAND_CAP) { ok = false; fail("bonusCap"); break; }
           else hand.add(BONUS);
         } else {
           if (hand.has(t)) hand.delete(t); else hand.add(t);
@@ -386,18 +558,28 @@
         d[pos] = t;
         if (hand.size > maxHand) maxHand = hand.size;
       }
-      if (!ok || hand.size !== 0 || maxHand > HAND_FULL || d.some(function (v) { return v < 0; })) continue;
+      if (!ok || hand.size !== 0 || maxHand > HAND_FULL || d.some(function (v) { return v < 0; })) { if (ok) fail("end"); continue; }
       const saved = deal; deal = d;
       const first = nextMove(fullMask(), 0, false);
       const okSol = first >= 0 && solvableNow(fullMask(), 0);
       deal = saved;
-      if (!okSol) continue;
-      return { deal: d, order: order, maxHand: maxHand, bonus: bonusPos.slice() };
+      if (!okSol) { fail("unsolv"); continue; }
+      const sceneOk = scenes.every(function (sc) { return verifyScene(d, order, sc, Ms); });
+      if (!sceneOk) { fail("verify"); continue; }
+      /* 「手持ちを2つ以上使わないと解けない」ことの確認：手持ちを1つまでに制限すると、この配牌は解けない */
+      if (GEN.needHand2) {
+        const sv2 = deal, oc = capV; deal = d; capV = 1;
+        memo.clear(); budget = GEN.cap1Budget; const solves1 = rec(fullMask(), 0);
+        capV = oc; deal = sv2;
+        if (solves1) { fail("cap1ok"); continue; }
+      }
+      lastGen = { deal: d.slice(), order: order.slice(), scenes: scenes, maxHand: maxHand, attempts: attempt + 1 };
+      return { deal: d, order: order, maxHand: maxHand, bonus: bonusPos.slice(), scenes: scenes };
     }
     throw new Error("配牌できませんでした");
   }
 
-  const memo = new Map(); let budget = 0;
+  const memo = new Map(); let budget = 0, capV = HAND_FULL;   /* capV：テスト用。手持ちの上限（ふだんは3） */
   function ordered(free) {
     const cnt = {};
     for (let k = 0; k < free.length; k++) cnt[deal[free[k]]] = (cnt[deal[free[k]]] || 0) + 1;
@@ -413,7 +595,7 @@
       const i = free[k], bit = 1 << deal[i];
       if (hm & bit) { const r = rec(clr(m, i), hm & ~bit); memo.set(key, r); return r; }
     }
-    if (popcount(hm) >= HAND_FULL) { memo.set(key, false); return false; }
+    if (popcount(hm) >= capV) { memo.set(key, false); return false; }
     const ord = ordered(free);
     for (let k = 0; k < ord.length; k++) {
       const i = ord[k];
@@ -737,8 +919,15 @@
     let msg = "光っている牌をタッチしてください";
     if (slots.length) msg = "光っている牌をタッチすると、手持ちの牌とそろって消えます";
     else if (tiles.length === 2) msg = "光っている2まいを、ひとつずつ タッチしてください";
+    /* 手持ちに入れる手で、その下の牌がひらく（テクニック場面）ときは、そう伝える */
+    let opens = -1;
+    if (!slots.length && tiles.length === 1) {
+      const after = clr(alive, m);
+      for (let j = 0; j < N && opens < 0; j++) if (has(alive, j) && j !== m && !free[j] && ABOVE_L[j].indexOf(m) >= 0 && isFreeM(j, after)) opens = j;
+    }
+    if (opens >= 0) msg = "光っている上の牌を、先にタッチして手持ちに入れてください。下の牌が出てきます";
     if (deal[m] === BONUS) msg += "（福がそろうと、まわりが一気に片づきます）";
-    return { tiles: tiles, slots: slots, msg: msg };
+    return { tiles: tiles, slots: slots, msg: msg, opens: opens };
   }
   function clearHint() { const was = hintTiles.length > 0; hintTiles = []; hintSlots = []; if (was && !anim && !over) setMsg(idleMsg()); }
   function hint(auto) {
@@ -1506,6 +1695,23 @@
     freeTiles: function () { const o = []; for (let i = 0; i < N; i++) if (free[i]) o.push(i); return o; },
     tap: function (i) { return onTapTile(i); },
     tileCenter: function (i) { const r = tileRect(i), b = canvas.getBoundingClientRect(); return { x: b.left + (r.x + r.w / 2) / canvas.width * b.width, y: b.top + (r.y + r.h / 2) / canvas.height * b.height }; },
+    FAIL: FAIL,
+    replayPure: function () {
+      const g = lastGen; let m = fullMask(); const hs = new Set(); let mx = 0, bad = 0;
+      for (let k = 0; k < N; k++) { const i = g.order[k]; if (!isFreeM(i, m)) bad++; m = clr(m, i); const t = g.deal[i]; if (hs.has(t)) hs.delete(t); else hs.add(t); if (hs.size > mx) mx = hs.size; }
+      return { notFree: bad, maxHand: mx, endHand: hs.size, empty: empty(m) };
+    },
+    verifyLast: function () { const g = lastGen; const Ms = [fullMask()]; for (let k = 0; k < N; k++) Ms.push(clr(Ms[k], g.order[k])); return g.scenes.map(function (sc) { return verifyScene(g.deal, g.order, sc, Ms); }); },
+    lastGen: function () { return lastGen ? { deal: lastGen.deal.slice(), order: lastGen.order.slice(), scenes: lastGen.scenes.map(function (c) { return Object.assign({}, c); }), maxHand: lastGen.maxHand, attempts: lastGen.attempts } : null; },
+    stateAt: function (k) {
+      const o = lastGen.order, hs = new Set(); let m = fullMask();
+      for (let q = 0; q < k; q++) { m = clr(m, o[q]); const t = lastGen.deal[o[q]]; if (hs.has(t)) hs.delete(t); else hs.add(t); }
+      return { mask: m, hand: Array.from(hs) };
+    },
+    solveCap: function (cap, m, h, bud) { const old = capV; capV = cap; try { memo.clear(); budget = bud || 2000000; return rec(m || fullMask(), handMaskOf(h || [])); } finally { capV = old; } },
+    setDeal: function (d) { deal = d.slice(); },
+    aboveOf: function (i) { return ABOVE_L[i].slice(); }, freeAfter: function (i, b) { return isFreeM(i, clr(alive, b)); },
+    reachRemoved: function (target, m, h, cap, nodeBudget) { return reachRemoved(target, m, handMaskOf(h), cap, nodeBudget); },
     nextMove: function () { return nextMove(alive, handMaskOf(hand)); },
     solvable: function () { return solvableNow(alive, handMaskOf(hand)); },
     newGame: function () { startGame(false); },
@@ -1515,7 +1721,7 @@
       const regular = cnt.slice(0, NT);
       const twelves = regular.filter(function (x) { return x === 6; }).length;
       const tens = regular.filter(function (x) { return x === 4; }).length;
-      const r = { maxHand: g.maxHand, bonusCount: cnt[BONUS], counts: regular, evenCounts: regular.every(function (x) { return x % 2 === 0; }), total: g.deal.length, typeCountOk: twelves === 10 && tens === 9 && regular.reduce(function (a, b) { return a + b; }, 0) === 96, solvable: solvableNow(fullMask(), 0) };
+      const r = { maxHand: g.maxHand, bonusCount: cnt[BONUS], counts: regular, evenCounts: regular.every(function (x) { return x % 2 === 0; }), total: g.deal.length, scenes: g.scenes.length, doubles: g.scenes.filter(function (c) { return c.kind === 'double'; }).length, typeCountOk: twelves === 10 && tens === 9 && regular.reduce(function (a, b) { return a + b; }, 0) === 96, solvable: solvableNow(fullMask(), 0) };
       deal = saved; return r;
     },
     setScale: function (s) { SCALE = s; },

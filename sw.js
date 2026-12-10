@@ -1,6 +1,6 @@
 /* やさしい上海 サービスワーカー
    キャッシュ名の数字を上げると、次回起動時に古いキャッシュを捨てて入れ替えます。 */
-const CACHE = "yasashii-shanghai-v5-1";
+const CACHE = "yasashii-shanghai-v5-2";
 const ASSETS = [
   "./",
   "./index.html",
