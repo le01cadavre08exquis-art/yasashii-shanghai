@@ -52,7 +52,7 @@
     .ghost { background: transparent; color: var(--ivory); border-color: #D9B866; box-shadow: 0 4px 0 #14040A; }
     #title-stats { margin: 0; font-size: clamp(1rem, 2.6vmin, 1.25rem); color: #FFE08A; min-height: 1.4em; }
 
-    #play { flex: 1; min-height: 0; display: grid; grid-template: "top" auto "note" auto "board" 1fr "msg" auto "side" auto / 1fr; }
+    #play { flex: 1; min-height: 0; display: grid; grid-template: "top" auto "note" auto "board" 1fr "msg" auto / 1fr; }
     #topbar { grid-area: top; display: flex; align-items: center; gap: 10px; padding: 8px 12px 6px; }
     #topbar h1 { margin: 0; flex: 1; min-width: 0; font-size: clamp(1.05rem, 3vmin, 1.6rem); letter-spacing: 0.1em; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #btn-menu.hamburger {
@@ -84,26 +84,6 @@
     #board { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
     #board canvas { display: block; width: 100%; height: 100%; touch-action: none; }
     #msg { grid-area: msg; text-align: center; min-height: 1.5em; font-size: clamp(1.05rem, 2.7vmin, 1.3rem); padding: 2px 12px 4px; font-weight: 700; color: #FFE9A8; }
-    #side { grid-area: side; padding: 4px 12px 12px; display: flex; flex-direction: column; gap: 12px; }
-    #items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    .item { position: relative; min-height: 78px; padding: 6px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; border-color: #7A4A12; }
-    .item .in { font-size: clamp(1.1rem, 3vmin, 1.5rem); }
-    .item .id { font-size: clamp(0.8rem, 2vmin, 1rem); font-weight: 600; opacity: 0.85; }
-    .badge { position: absolute; top: -12px; right: -6px; min-width: 36px; height: 36px; padding: 0 6px; border-radius: 18px; background: #C8102E; color: #fff; border: 3px solid #FFF6E4; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; }
-    .item.zero .badge { background: #777; }
-    #items.glow .item:not(:disabled) { animation: softglow 2.6s ease-in-out infinite; }
-    @keyframes softglow {
-      0%   { box-shadow: 0 4px 0 #7A4A12, 0 0 0 0 rgba(255,170,60,0); }
-      50%  { box-shadow: 0 4px 0 #7A4A12, 0 0 22px 6px rgba(255,170,60,0.75); }
-      100% { box-shadow: 0 4px 0 #7A4A12, 0 0 0 0 rgba(255,170,60,0); }
-    }
-    @media (orientation: landscape) and (min-width: 900px) {
-      #play { grid-template: "top top" auto "board side" 1fr "msg side" auto / 1fr minmax(240px, 25vw); }
-      #side { justify-content: center; padding: 8px 16px 12px 8px; gap: 14px; }
-      #items { grid-template-columns: 1fr; gap: 14px; }
-      .item { min-height: 72px; }
-    }
-
     /* ハンバーガーから開くメニュー（ゲームの上に重ねる） */
     #menu { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 16; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; background: rgba(30, 6, 9, 0.82); }
     #menu-card { width: min(92vw, 520px); display: flex; flex-direction: column; align-items: stretch; gap: 14px; text-align: center; }
@@ -126,10 +106,29 @@
     .clear-count { font-size: clamp(1.3rem, 4vmin, 2.1rem); color: #FFF6E4; text-shadow: 0 2px 0 #2A0608, 0 0 8px #2A0608, 0 0 14px #2A0608; animation: rise 0.8s ease-out 1.2s both; }
     .clear-reward { font-size: clamp(1.15rem, 3.4vmin, 1.8rem); line-height: 1.6; background: rgba(40,8,10,0.85); border: 3px solid #E7B238; border-radius: 18px; padding: 12px 26px; animation: rise 0.8s ease-out 1.8s both; }
     .clear-reward b { color: #FFE08A; font-size: 1.2em; }
-    #clear .big-btn { animation: rise 0.8s ease-out 2.3s both; }
+    /* クリア後の「つぎへ」ボタンは、押しやすいように大きく（以前の2倍） */
+    #clear .big-btn { animation: rise 0.8s ease-out 2.3s both; min-width: min(94vw, 840px); min-height: 144px; font-size: clamp(2.8rem, 8.4vmin, 4rem); padding: 20px 40px; border-radius: 28px; border-width: 5px; box-shadow: 0 6px 0 var(--line); }
+    #clear .menu-btn { min-width: min(94vw, 840px); min-height: 128px; font-size: clamp(2.4rem, 7.2vmin, 3.4rem); padding: 18px 36px; border-radius: 28px; border-width: 5px; animation: rise 0.8s ease-out 2.5s both; }
     @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes pop { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
     @keyframes glowtxt { 0%,100% { text-shadow: 0 5px 0 #6A1A08, 0 0 20px rgba(255,200,80,0.55); } 50% { text-shadow: 0 5px 0 #6A1A08, 0 0 40px rgba(255,214,110,0.95); } }
+
+    /* ---- あそびかた（初回だけ自動で出る） ---- */
+    #tutorial { z-index: 30; gap: 14px; background: #1C0609; }
+    #tutorial h2 { font-size: clamp(2rem, 6.6vmin, 3.2rem); letter-spacing: 0.06em; }
+    #tut-step { font-size: clamp(1.1rem, 3vmin, 1.5rem); color: #FFE08A; letter-spacing: 0.2em; }
+    #tut-demo { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 190px; flex-wrap: nowrap; }
+    #tut-demo.tut-col { flex-direction: column; gap: 10px; }
+    #tutorial p { font-size: clamp(1.5rem, 4.6vmin, 2.3rem); line-height: 1.6; max-width: 20em; font-weight: 800; }
+    .tut-sym { font-size: clamp(2.2rem, 7vmin, 3.4rem); color: #FFE08A; line-height: 1; }
+    .tut-sym.big { font-size: clamp(2.4rem, 8vmin, 3.8rem); color: #FFF6E4; letter-spacing: 0.06em; }
+    .tut-tray { display: flex; gap: 10px; padding: 10px 14px; border: 4px solid #D9B04E; border-radius: 18px; background: #3A0C11; }
+    .tut-tray.bad { border-color: #FF5A3C; box-shadow: 0 0 22px rgba(255,90,60,0.7); }
+    .tut-empty { width: 94px; height: 124px; margin: 10px; border: 3px dashed rgba(242,193,78,0.7); border-radius: 12px; }
+    .tut-cap { font-size: clamp(1.2rem, 3.4vmin, 1.7rem); color: #F6D98A; }
+    #tutorial .tut-btns { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 6px; }
+    #tutorial .big-btn { min-height: 100px; font-size: clamp(2rem, 6vmin, 3rem); min-width: min(90vw, 560px); }
+    #tutorial .mid-btn { min-height: 64px; font-size: clamp(1.3rem, 3.6vmin, 1.8rem); min-width: min(60vw, 320px); }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -140,10 +139,11 @@
       <hr class="rule">
       <p class="lead">同じ絵の牌を、2まいそろえて<br>なくしましょう。</p>
       <div class="sample-row" id="samples"></div>
-      <p class="sub">牌をタッチすると、上の「手持ち」に入ります。<br>同じ絵が2まいそろうと、消えます。<br>金色の「福」の牌を2まいそろえると、まわりを一気にかたづけます。</p>
+      <p class="sub">牌をタッチすると、上の「手持ち」に入ります。<br>同じ絵が2まいそろうと、消えます。<br>手持ちの4つが ぜんぶ ちがう絵になると おしまいです。<br>金色の「福」を2まいそろえると、まわりを一気にかたづけます。</p>
       <p id="title-stats"></p>
       <button type="button" class="big-btn gold" id="btn-continue">つづきから</button>
       <button type="button" class="big-btn gold" id="btn-start">はじめる</button>
+      <button type="button" class="menu-btn ghost" id="btn-howto-title">あそびかた</button>
     </section>
 
     <section id="play" class="hidden">
@@ -166,19 +166,13 @@
       <div id="rotate-note"></div>
       <div id="board-wrap"><div id="board"><canvas id="cv"></canvas></div></div>
       <div id="msg"></div>
-      <div id="side">
-        <div id="items">
-          <button type="button" class="item gold" id="it-five" data-item="five"><span class="in">5くみ けす</span><span class="id">じどうで そろえます</span><span class="badge">1</span></button>
-          <button type="button" class="item gold" id="it-reduce" data-item="reduce"><span class="in">てもち へらす</span><span class="id">1まい いっしょに けす</span><span class="badge">1</span></button>
-          <button type="button" class="item gold" id="it-perfect" data-item="perfect"><span class="in">ぴったり ヒント</span><span class="id">いい牌を ひからせる</span><span class="badge">1</span></button>
-        </div>
-      </div>
     </section>
 
     <section id="menu" class="hidden" aria-hidden="true">
       <div id="menu-card">
         <h1>メニュー</h1>
         <button type="button" class="menu-btn gold" id="btn-resume">つづける</button>
+        <button type="button" class="menu-btn" id="btn-howto">あそびかた</button>
         <button type="button" class="menu-btn" id="btn-restart">はじめから</button>
         <button type="button" class="menu-btn" id="btn-new">あたらしいあそび</button>
         <button type="button" class="menu-btn" id="btn-sound">おと　あり</button>
@@ -192,7 +186,6 @@
         <div class="clear-top">みごと！</div>
         <h1 class="clear-main" id="clear-main">よくできました！</h1>
         <div class="clear-count" id="clear-count"></div>
-        <div class="clear-reward" id="clear-reward"></div>
         <button type="button" class="big-btn gold" id="btn-next">つぎへ すすむ</button>
         <button type="button" class="menu-btn ghost" id="btn-again">おなじ牌で もういちど</button>
       </div>
@@ -200,9 +193,19 @@
 
     <section id="over" class="overlay hidden">
       <h2>おしい！</h2>
-      <p id="over-text">手持ちがいっぱいになりました。<br>だいじょうぶ。どちらかを えらんでください。</p>
+      <p id="over-text">手持ちの4まいが、ぜんぶ<br>ちがう絵に なりました。<br>だいじょうぶ。どちらかを えらんでください。</p>
       <button type="button" class="big-btn gold" id="btn-back2">2手前に戻る</button>
       <button type="button" class="mid-btn" id="btn-restartall">最初から</button>
+    </section>
+    <section id="tutorial" class="overlay hidden" aria-hidden="true">
+      <div id="tut-step"></div>
+      <h2 id="tut-title"></h2>
+      <div id="tut-demo"></div>
+      <p id="tut-text"></p>
+      <div class="tut-btns">
+        <button type="button" class="big-btn gold" id="tut-next">つぎへ</button>
+        <button type="button" class="mid-btn ghost" id="tut-prev">まえへ</button>
+      </div>
     </section>
   </div>
 
@@ -211,36 +214,55 @@
   "use strict";
 
   /* ============================================================
-   *  絵柄：8種類 + ボーナス牌「福」
+   *  絵柄：20種類（うち1種は、そろえるとボーナスの「福」）
+   *  100枚 = 福 4枚 + 10種×6枚 + 9種×4枚
    * ============================================================ */
   const SANS = "'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Noto Sans CJK JP','Yu Gothic','Roboto',sans-serif";
   const SERIF = "'Hiragino Mincho ProN','Noto Serif CJK JP','Noto Serif JP','Yu Mincho','Source Han Serif JP',serif";
   const TYPES = [
-    { id: "chun",    label: "ちゅう",     color: "#C8102E", text: "#B00B26" },
-    { id: "hatsu",   label: "はつ",       color: "#13923C", text: "#0E7A31" },
-    { id: "haku",    label: "はく",       color: "#1E5FD0", text: "#1A4FB0" },
-    { id: "ichiman", label: "いちまん",   color: "#1B1B1B", text: "#1B1B1B" },
-    { id: "botan",   label: "ぼたん",     color: "#E0368F", text: "#B8226F" },
-    { id: "tohro",   label: "ちょうちん", color: "#F0A800", text: "#A86E00" },
-    { id: "sensu",   label: "せんす",     color: "#6C2DB5", text: "#5A2299" },
-    { id: "take",    label: "たけ",       color: "#0A6E78", text: "#0A6E78" },
-    { id: "kotobuki",label: "ことぶき",   color: "#E05A00", text: "#B33E00" },
-    { id: "fuku",    label: "ボーナス",   color: "#B00B26", text: "#8E0A1E" }
+    { id: "chun",     label: "ちゅう",     color: "#D9483B", text: "#B2322A" },
+    { id: "hatsu",    label: "はつ",       color: "#1F8089", text: "#145A62" },
+    { id: "haku",     label: "はく",       color: "#2F6C93", text: "#2F6C93" },
+    { id: "ichiman",  label: "いちまん",   color: "#3A2A22", text: "#3A2A22" },
+    { id: "botan",    label: "ぼたん",     color: "#D9483B", text: "#B2322A" },
+    { id: "tohro",    label: "ちょうちん", color: "#E8A92A", text: "#8A5A00" },
+    { id: "sensu",    label: "せんす",     color: "#1F8089", text: "#145A62" },
+    { id: "take",     label: "たけ",       color: "#2B8F7C", text: "#1D6A5B" },
+    { id: "kotobuki", label: "ことぶき",   color: "#E8A92A", text: "#8A5A00" },
+    { id: "ippin",    label: "いーぴん",   color: "#1F8089", text: "#145A62" },
+    { id: "ryanpin",  label: "りゃんぴん", color: "#D9483B", text: "#B2322A" },
+    { id: "sanpin",   label: "さんぴん",   color: "#E8A92A", text: "#8A5A00" },
+    { id: "himawari", label: "ひまわり",   color: "#E8A92A", text: "#8A5A00" },
+    { id: "inu",      label: "いぬ",       color: "#E8A92A", text: "#6A3B20" },
+    { id: "neko",     label: "ねこ",       color: "#1F8089", text: "#145A62" },
+    { id: "kotori",   label: "ことり",     color: "#1F8089", text: "#145A62" },
+    { id: "houou",    label: "ほうおう",   color: "#D9483B", text: "#B2322A" },
+    { id: "tora",     label: "とら",       color: "#E26B3A", text: "#A8431C" },
+    { id: "panda",    label: "ぱんだ",     color: "#3A2A22", text: "#3A2A22" },
+    { id: "fuku",     label: "ボーナス",   color: "#B00B26", text: "#8E0A1E" }
   ];
-  const NT = 9, BONUS = 9;
+  const NT = 19, BONUS = 19;
 
   /* ============================================================
-   *  盤面：縦長 7列×4行、3段、全44枚（うちボーナス牌2枚）
+   *  盤面：縦長。下の段・中の段・上の段の3段、全100枚（うちボーナス牌4枚）
+   *  上の段は下の段に対して「半牌ずらして」レンガ状に積む（下の牌の一部が見える）
+   *   下の段：8列×6行 = 48（整数の位置）
+   *   中の段：8列×5行 − 四隅 = 36（たて半牌ずれ）
+   *   上の段：4列×4行 = 16（整数の位置。中の段に対して半牌ずれ）
    * ============================================================ */
   const LAYOUT = [];
   function row(z, y, x0, x1) { for (let x = x0; x <= x1; x++) LAYOUT.push({ x: x, y: y, z: z }); }
-  /* 100枚・3段：下段 8×6=48、中段 6×6=36、上段 4×4=16 */
+  /* 下の段 8×6 = 48 */
   for (let y = 0; y <= 5; y++) row(0, y, 0, 7);
-  for (let y = 0; y <= 5; y++) row(1, y, 1, 6);
+  /* 中の段 8×5 − 四隅 = 36（たてに半牌ずらして、下の段にまたがって乗る） */
+  for (let k = 0; k < 5; k++) { const y = k + 0.5; if (k === 0 || k === 4) row(1, y, 1, 6); else row(1, y, 0, 7); }
+  /* 上の段 4×4 = 16（さらに半牌ずらして、中の段にまたがって乗る） */
   for (let y = 1; y <= 4; y++) row(2, y, 2, 5);
   const N = LAYOUT.length;        // 100
   const COLS = 8, ROWS = 6, XS = 1.12, YS = 1.10, LX = 0.14, LY = 0.10;
   const HAND_MAX = 4, BONUS_COUNT = 4;
+  /* 手持ちは3まいまで。4まい目が「ぜんぶちがう絵」になった時点でおしまい */
+  const HAND_FULL = HAND_MAX - 1;
   const WORDS = 4;
 
   function emptyMask() { return [0, 0, 0, 0]; }
@@ -262,18 +284,26 @@
   const ABOVE = Array.from({ length: N }, function () { return [0, 0, 0, 0]; });
   const LEFT = Array.from({ length: N }, function () { return [0, 0, 0, 0]; });
   const RIGHT = Array.from({ length: N }, function () { return [0, 0, 0, 0]; });
+  /* 上に乗る牌＝上の段で、たて・よことも半牌以内にずれている牌（見た目で重なっている牌）。
+     左右＝同じ段・同じ行で、ちょうど1牌はなれた牌。 */
   for (let i = 0; i < N; i++) {
     const t = LAYOUT[i];
     for (let j = 0; j < N; j++) {
       if (j === i) continue;
-      const u = LAYOUT[j];
-      if (u.x === t.x && u.y === t.y && u.z > t.z) setbit(ABOVE[i], j);
-      if (u.y === t.y && u.z === t.z) {
-        if (u.x === t.x - 1) setbit(LEFT[i], j);
-        if (u.x === t.x + 1) setbit(RIGHT[i], j);
+      const u = LAYOUT[j], dx = u.x - t.x, dy = u.y - t.y;
+      if (u.z > t.z && Math.abs(dx) <= 0.5 + 1e-9 && Math.abs(dy) <= 0.5 + 1e-9) setbit(ABOVE[i], j);
+      if (u.z === t.z && Math.abs(dy) < 1e-9) {
+        if (Math.abs(dx + 1) < 1e-9) setbit(LEFT[i], j);
+        if (Math.abs(dx - 1) < 1e-9) setbit(RIGHT[i], j);
       }
     }
   }
+  /* 近くの牌（同じ段のとなり・ななめ、上下で重なる牌）。同じ絵を近くにかためないために使う */
+  const ADJ = Array.from({ length: N }, function (_, i) {
+    const o = [], t = LAYOUT[i];
+    for (let j = 0; j < N; j++) { if (j === i) continue; const u = LAYOUT[j]; if (Math.abs(u.x - t.x) <= 1.01 && Math.abs(u.y - t.y) <= 1.01) o.push(j); }
+    return o;
+  });
   function isFreeM(i, m) {
     if (!has(m, i)) return false;
     if (overlaps(m, ABOVE[i])) return false;
@@ -294,6 +324,7 @@
    * ============================================================ */
   let deal = new Array(N).fill(0);
   const SOLUTION_HAND_CAP = 3;
+  const GEN = { pairRate: 0.55, spread: true };   /* pairRate：手持ちとそろう絵をすぐ置く確率（小さいほど、手持ちを長くためる場面が増える）／spread：同じ絵を近くにかためない */
 
   function generateDeal() {
     for (let attempt = 0; attempt < 800; attempt++) {
@@ -322,9 +353,10 @@
       }
       if (order.length !== N) continue;
 
-      /* 通常柄9種：3種は12枚、6種は10枚。福は4枚。合計100枚 */
+      /* 通常柄19種：10種は6枚、9種は4枚。福は4枚。合計100枚 */
       const counts = new Array(NT).fill(0);
-      shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).forEach(function (t, k) { counts[t] = k < 3 ? 12 : 10; });
+      const typeIds = []; for (let u = 0; u < NT; u++) typeIds.push(u);
+      shuffle(typeIds).forEach(function (t, k) { counts[t] = k < 10 ? 6 : 4; });
       const hand = new Set(); const d = new Array(N).fill(-1); let maxHand = 0, ok = true;
       for (let k = 0; k < N; k++) {
         const pos = order[k];
@@ -335,8 +367,12 @@
           const inHand = [], fresh = [];
           for (let u = 0; u < NT; u++) { if (counts[u] <= 0) continue; if (hand.has(u)) inHand.push(u); else fresh.push(u); }
           const canFresh = fresh.length > 0 && hand.size < SOLUTION_HAND_CAP;
-          if (inHand.length && (!canFresh || Math.random() < 0.55)) t = inHand[Math.floor(Math.random() * inHand.length)];
-          else if (canFresh) t = fresh[Math.floor(Math.random() * fresh.length)];
+          /* 同じ絵は、なるべく近くに置かない（近くに同じ絵があるときは、別の絵をえらぶ） */
+          const nearSame = function (u) { const adj = ADJ[pos]; for (let q = 0; q < adj.length; q++) if (d[adj[q]] === u) return true; return false; };
+          const choose = function (list) { const far = GEN.spread ? list.filter(function (u) { return !nearSame(u); }) : list; const L = far.length ? far : []; return L.length ? L[Math.floor(Math.random() * L.length)] : -1; };
+          let wantHand = inHand.length > 0 && (!canFresh || Math.random() < GEN.pairRate);
+          if (wantHand) { t = choose(inHand); if (t < 0 && canFresh) t = choose(fresh); if (t < 0) t = inHand[Math.floor(Math.random() * inHand.length)]; }
+          else if (canFresh) { t = choose(fresh); if (t < 0 && inHand.length) t = choose(inHand); if (t < 0) t = fresh[Math.floor(Math.random() * fresh.length)]; }
           if (t < 0) { ok = false; break; }
           counts[t]--;
         }
@@ -350,7 +386,7 @@
         d[pos] = t;
         if (hand.size > maxHand) maxHand = hand.size;
       }
-      if (!ok || hand.size !== 0 || maxHand > HAND_MAX || d.some(function (v) { return v < 0; })) continue;
+      if (!ok || hand.size !== 0 || maxHand > HAND_FULL || d.some(function (v) { return v < 0; })) continue;
       const saved = deal; deal = d;
       const first = nextMove(fullMask(), 0, false);
       const okSol = first >= 0 && solvableNow(fullMask(), 0);
@@ -377,7 +413,7 @@
       const i = free[k], bit = 1 << deal[i];
       if (hm & bit) { const r = rec(clr(m, i), hm & ~bit); memo.set(key, r); return r; }
     }
-    if (popcount(hm) >= HAND_MAX) { memo.set(key, false); return false; }
+    if (popcount(hm) >= HAND_FULL) { memo.set(key, false); return false; }
     const ord = ordered(free);
     for (let k = 0; k < ord.length; k++) {
       const i = ord[k];
@@ -385,27 +421,17 @@
     }
     memo.set(key, false); return false;
   }
-  function nextMove(m, hm, avoidBonus) {
+  function nextMove(m, hm) {
     if (empty(m)) return -1;
     memo.clear(); budget = 2000000;
     const free = freeListM(m);
     for (let k = 0; k < free.length; k++) {
       const i = free[k], bit = 1 << deal[i];
-      if (hm & bit) {
-        if (avoidBonus && deal[i] === BONUS) continue;
-        return rec(clr(m, i), hm & ~bit) ? i : -1;
-      }
+      if (hm & bit) return rec(clr(m, i), hm & ~bit) ? i : -1;
     }
-    if (popcount(hm) < HAND_MAX) {
-      const ord = ordered(avoidBonus ? free.filter(function (i) { return deal[i] !== BONUS; }) : free);
+    if (popcount(hm) < HAND_FULL) {
+      const ord = ordered(free);
       for (let k = 0; k < ord.length; k++) { const i = ord[k]; if (rec(clr(m, i), hm | (1 << deal[i]))) return i; }
-    }
-    if (avoidBonus) {
-      for (let k = 0; k < free.length; k++) {
-        const i = free[k], bit = 1 << deal[i];
-        if ((hm & bit) && rec(clr(m, i), hm & ~bit)) return i;
-        if (!(hm & bit) && popcount(hm) < HAND_MAX && rec(clr(m, i), hm | bit)) return i;
-      }
     }
     return -1;
   }
@@ -445,29 +471,28 @@
   /* ============================================================
    *  ゲーム状態
    * ============================================================ */
-  const STORE_KEY = "yasashii-shanghai-v4";
-  const STORE_KEY_OLD = "yasashii-shanghai-v3";
-  const ITEM_IDS = ["five", "reduce", "perfect"];
-  const ITEM_NAMES = { five: "5くみ けす", reduce: "てもち へらす", perfect: "ぴったり ヒント" };
+  const STORE_KEY = "yasashii-shanghai-v5";
+  const OLD_KEYS = ["yasashii-shanghai-v4", "yasashii-shanghai-v3"];   /* 古い保存は、音とクリア回数だけ引きつぐ（道具は廃止） */
+  const TUT_KEY = "yasashii-shanghai-tutorial-v1";
+  const IDLE_MS = 10000;   /* 10秒さわらないと、自動でヒント */
   const canvas = document.getElementById("cv");
   const ctx = canvas.getContext("2d");
   const $ = function (id) { return document.getElementById(id); };
   const el = {
     title: $("title"), play: $("play"), menu: $("menu"), clear: $("clear"), over: $("over"),
     remain: $("remain"), streak: $("streak"), msg: $("msg"), sound: $("btn-sound"), samples: $("samples"),
-    cont: $("btn-continue"), start: $("btn-start"), items: $("items"), overText: $("over-text")
+    cont: $("btn-continue"), start: $("btn-start"), overText: $("over-text"), tut: $("tutorial")
   };
 
   let alive = fullMask(), hand = [], streak = 0, history = [], over = false, overKind = "";
-  let hintTile = -1, hintSlot = -1, strongHint = false, anim = null, cel = null, banner = null, auto = null;
+  let hintTiles = [], hintSlots = [], anim = null, cel = null, banner = null;
   let raf = 0, slowTimer = 0, idleTimer = 0, clearTimer = 0;
   let free = [], matchSet = {};
   let metrics = null, dpr = 1;
   let soundOn = true, SCALE = 1, audioCtx = null, master = null;
   let stats = { clears: 0, bestStreak: 0 };
-  let items = { five: 1, reduce: 1, perfect: 1 }, bag = [];
   let pinchOn = false, pinchAmt = 0, pinchShake = 0, lastFrame = 0;
-  let screenName = "title", savedGame = null, menuOpen = false;
+  let screenName = "title", savedGame = null, menuOpen = false, tutOpen = false;
 
   function closeMenu() {
     menuOpen = false;
@@ -504,29 +529,32 @@
   function saveAll(clearGame) {
     if (QUIET) return;
     const prev = lsGet() || {};
-    const o = { v: 4, soundOn: soundOn, stats: stats, items: items, bag: bag, game: null };
+    const o = { v: 5, soundOn: soundOn, stats: stats, game: null };
     if (!clearGame && !empty(alive) && !over) {
       o.game = { deal: deal.slice(), mask: copyM(alive), hand: hand.slice(), streak: streak, history: history.slice(-60) };
     } else if (!clearGame && prev.game && over) { o.game = prev.game; }
     lsSet(o);
   }
   function validGame(g) {
-    return g && Array.isArray(g.deal) && g.deal.length === N && Array.isArray(g.hand) && g.hand.length <= HAND_MAX &&
+    return g && Array.isArray(g.deal) && g.deal.length === N && Array.isArray(g.hand) && g.hand.length <= HAND_FULL &&
       Array.isArray(g.mask) && g.mask.length === WORDS && !empty(maskOf(g)) && Array.isArray(g.history) &&
       g.deal.every(function (v) { return v >= 0 && v <= BONUS; }) && g.deal.filter(function (v) { return v === BONUS; }).length === BONUS_COUNT;
   }
   function loadStore() {
-    let o = lsGet();
-    if (!o) o = lsGetKey(STORE_KEY_OLD);
-    if (o && (o.v === 4 || o.v === 3)) {
+    let o = lsGet(), cur = true;
+    if (!o || o.v !== 5) {   /* v5より前の保存：音とクリア回数だけ読む（道具や途中のゲームは引きつがない） */
+      cur = false; o = null;
+      for (let k = 0; k < OLD_KEYS.length && !o; k++) o = lsGetKey(OLD_KEYS[k]);
+    }
+    if (o && typeof o === "object") {
       soundOn = o.soundOn !== false;
-      if (o.stats) stats = { clears: o.stats.clears | 0, bestStreak: o.stats.bestStreak | 0 };
-      if (o.items) items = { five: Math.max(0, o.items.five | 0), reduce: Math.max(0, o.items.reduce | 0), perfect: Math.max(0, o.items.perfect | 0) };
-      if (Array.isArray(o.bag)) bag = o.bag.filter(function (x) { return ITEM_IDS.indexOf(x) >= 0; });
-      return (o.v === 4 && validGame(o.game)) ? o.game : null;
+      if (o.stats && typeof o.stats === "object") stats = { clears: o.stats.clears | 0, bestStreak: o.stats.bestStreak | 0 };
+      return (cur && validGame(o.game)) ? o.game : null;
     }
     return null;
   }
+  function tutSeen() { try { return localStorage.getItem(TUT_KEY) === "1"; } catch (e) { return false; } }
+  function tutMark() { try { localStorage.setItem(TUT_KEY, "1"); } catch (e) {} }
 
   /* ---------- 状態の再計算と画面の更新 ---------- */
   function recompute() {
@@ -538,28 +566,21 @@
   }
   function aliveCount() { return countM(alive); }
   function aliveEmpty() { return empty(alive); }
-  function busy() { return !!anim || !!auto; }
+  function busy() { return !!anim; }
   function updateHUD() {
     el.remain.textContent = "のこり " + (aliveCount() + hand.length);
     el.streak.textContent = streak >= 2 ? ("れんぞく " + streak) : "";
-    ITEM_IDS.forEach(function (id) {
-      const b = $("it-" + id); b.querySelector(".badge").textContent = String(items[id]);
-      b.classList.toggle("zero", items[id] === 0);
-      b.disabled = items[id] === 0 || busy() || over || menuOpen;
-    });
-    el.items.classList.toggle("glow", pinchOn && !over && !menuOpen);
-    $("btn-hint").disabled = busy() || over || menuOpen;
+    $("btn-hint").disabled = busy() || over || menuOpen || tutOpen;
     $("btn-menu").disabled = over || screenName !== "play";
   }
   function idleMsg() {
-    if (hand.length >= HAND_MAX) return "手持ちがいっぱいです。手持ちと同じ絵の牌を えらびましょう";
-    if (pinchOn) return "おや？ ピンチかも…？ 道具を つかってみましょう";
+    if (pinchOn) return "おや？ ピンチかも…？ 手持ちと同じ絵の牌を さがしましょう";
     if (hand.length === 0) return "好きな牌をタッチしてください";
     return "手持ちと同じ絵の牌を えらぶと、2まい消えます";
   }
 
   function resetStateFlags() {
-    over = false; overKind = ""; hintTile = -1; hintSlot = -1; strongHint = false; anim = null; cel = null; banner = null; auto = null;
+    over = false; overKind = ""; hintTiles = []; hintSlots = []; anim = null; cel = null; banner = null;
     el.over.classList.add("hidden"); closeMenu();
   }
   function startGame(reuse) {
@@ -601,8 +622,6 @@
         const S = bonusEffect(prev, handMaskOf(hand), i);
         S.forEach(function (j) { info.removed.push({ tile: j, type: deal[j], from: rectOf(j) }); alive = clr(alive, j); });
       }
-    } else if (hand.length >= HAND_MAX) {
-      info.over = true; over = true; overKind = "fifth"; streak = 0;
     } else {
       hand.push(t); if (info.missed) streak = 0;
     }
@@ -614,10 +633,10 @@
 
   function onTapTile(i, opts) {
     opts = opts || {};
-    if (!opts.auto && (busy() || over || menuOpen || screenName !== "play")) return false;
-    if (i < 0) return false;
+    if (!opts.auto && (busy() || over || menuOpen || tutOpen || screenName !== "play")) return false;
+    if (i < 0 || hand.length >= HAND_MAX) return false;
     if (!opts.force && !free[i]) { setMsg("その牌はまだ取れません（上にのっている、または左右がふさがっています）"); sndNo(); render(); return false; }
-    hintTile = -1; hintSlot = -1; strongHint = false; resetIdle();
+    clearHint(); resetIdle();
     const info = applyTap(i, opts);
     updateHUD();
     sndTake(); startPhase("fly", info, 280);
@@ -626,7 +645,7 @@
 
   /* ---------- アニメーション段階 ---------- */
   function startPhase(phase, info, dur) {
-    const d = dur * SCALE * (auto ? 0.45 : 1);
+    const d = dur * SCALE;
     if (d <= 0) { endPhase(phase, info); return; }
     anim = { phase: phase, info: info, t0: performance.now(), dur: d };
     updateHUD(); kick();
@@ -650,36 +669,29 @@
   function showOver(kind) {
     over = true; overKind = kind; streak = 0; banner = null; cel = null;
     closeMenu();
-    el.overText.innerHTML = kind === "stuck"
-      ? "手持ちが4まいそろって、もう入れられません。<br>だいじょうぶ。どちらかを えらんでください。"
-      : "手持ちがいっぱいになりました。<br>だいじょうぶ。どちらかを えらんでください。";
+    el.overText.innerHTML = "手持ちの4まいが、ぜんぶ<br>ちがう絵に なりました。<br>だいじょうぶ。どちらかを えらんでください。";
     el.over.classList.remove("hidden"); setMsg(""); updateHUD(); render();
   }
-  /* 手持ち4枚で、手持ちとそろう牌が取れない（詰み） */
-  function isStuck() {
-    if (hand.length < HAND_MAX || aliveEmpty()) return false;
-    for (let i = 0; i < N; i++) { if (free[i] && matchSet[i]) return false; }
-    return true;
-  }
+  /* 手持ちが4まい埋まった＝4まいともちがう絵（そろえば消えるので、同じ絵は手持ちに残らない） */
+  function isStuck() { return hand.length >= HAND_MAX && !aliveEmpty(); }
   function finalize(info) {
     updateHUD();
     if (aliveEmpty() && hand.length === 0) { onCleared(); return; }
+    if (isStuck()) {
+      pinchOn = true; sndNo(); startPhase("shake", { stuck: true, handBefore: hand.slice(), type: -1 }, 620); return;
+    }
     const nowPinch = hand.length >= 3;
-    if (nowPinch && !pinchOn && !auto) { pinchOn = true; startPinch(); }
+    if (nowPinch && !pinchOn) { pinchOn = true; startPinch(); }
     else if (!nowPinch) { pinchOn = false; }
     else pinchOn = true;
-    if (isStuck() && !auto) {
-      sndNo(); startPhase("shake", { stuck: true, handBefore: hand.slice(), type: -1 }, 620); return;
-    }
     if (info.bonus) setMsg("ボーナス！ 福がそろって、まわりの牌がまとめて消えました");
     else if (info.matched) setMsg("そろいました！"); else setMsg(idleMsg());
-    if (auto) { afterAutoStep(info); return; }
     updateHUD(); saveAll(false); render();
   }
   function startPinch() {
     pinchShake = performance.now();
     banner = { text: "おや？？ ピンチかも…？", t0: performance.now(), dur: 2600 };
-    setMsg("おや？ ピンチかも…？ 道具を つかってみましょう");
+    setMsg("おや？ ピンチかも…？ 手持ちと同じ絵の牌を さがしましょう");
     sndPinch(); kick();
   }
 
@@ -710,101 +722,40 @@
     streak = 0; updateHUD(); setMsg("最初からはじめます。ゆっくりどうぞ"); saveAll(false);
   }
 
-  /* ---------- ヒント ---------- */
-  function hint() {
-    if (busy() || over || menuOpen || aliveEmpty()) return;
-    const m = nextMove(alive, handMaskOf(hand), false);
-    hintSlot = -1; strongHint = false;
-    if (m >= 0) { hintTile = m; setMsg(deal[m] === BONUS ? "光っている「福」を2まいそろえると、まわりが一気に片づきます" : "光っている牌をタッチしてください"); sndSelect(); }
-    else {
-      let f = -1; for (let i = 0; i < N; i++) if (matchSet[i]) { f = i; break; }
-      if (f >= 0) { hintTile = f; setMsg("光っている牌をタッチしてください"); }
-      else { hintTile = -1; setMsg("ここからは むずかしいかもしれません。道具を つかってみましょう"); }
-    }
-    resetIdle(); render();
+  /* ---------- ヒント（10秒さわらないと自動で出る。右上の白いボタンも同じ見せかた） ----------
+     取るべき牌（またはそろう組）を金色にゆっくり光らせ、ほかの牌は少し暗くする。
+     どこかをさわると消え、また10秒で出る。 */
+  function computeHint() {
+    const hm = handMaskOf(hand), tiles = [], slots = [];
+    let m = nextMove(alive, hm), bonusMsg = false;
+    if (m < 0) { for (let i = 0; i < N; i++) if (matchSet[i]) { m = i; break; } }
+    if (m < 0) return null;
+    tiles.push(m);
+    const k = hand.indexOf(deal[m]);
+    if (k >= 0) slots.push(k);
+    else { for (let j = 0; j < N; j++) if (j !== m && free[j] && deal[j] === deal[m]) { tiles.push(j); break; } }
+    let msg = "光っている牌をタッチしてください";
+    if (slots.length) msg = "光っている牌をタッチすると、手持ちの牌とそろって消えます";
+    else if (tiles.length === 2) msg = "光っている2まいを、ひとつずつ タッチしてください";
+    if (deal[m] === BONUS) msg += "（福がそろうと、まわりが一気に片づきます）";
+    return { tiles: tiles, slots: slots, msg: msg };
+  }
+  function clearHint() { const was = hintTiles.length > 0; hintTiles = []; hintSlots = []; if (was && !anim && !over) setMsg(idleMsg()); }
+  function hint(auto) {
+    if (busy() || over || menuOpen || tutOpen || aliveEmpty() || screenName !== "play") return;
+    const h = computeHint();
+    if (h) { hintTiles = h.tiles; hintSlots = h.slots; setMsg(h.msg); if (!auto) sndSelect(); }
+    else { clearHint(); setMsg("ここからは むずかしいかもしれません。メニューの「はじめから」もできます"); }
+    clearTimeout(idleTimer);   /* 出ているあいだは、さわられるまで出しつづける */
+    render();
   }
   function resetIdle() {
     clearTimeout(idleTimer);
-    idleTimer = setTimeout(function () { if (screenName !== "play" || busy() || over || aliveEmpty()) return; hint(); }, 45000);
-  }
-
-  /* ============================================================
-   *  道具
-   * ============================================================ */
-  function nextItemFromBag() {
-    if (!bag.length) bag = shuffle(ITEM_IDS.slice());
-    return bag.pop();
-  }
-  function hasFreePartner(t) { for (let i = 0; i < N; i++) if (free[i] && deal[i] === t) return true; return false; }
-  function useItem(id) {
-    if (busy() || over || menuOpen || screenName !== "play") return false;
-    if (!items[id]) { setMsg("この道具は もうありません"); return false; }
-    const hm = handMaskOf(hand);
-    if (id === "five") {
-      if (nextMove(alive, hm, true) < 0) { setMsg("いまは つかえません"); return false; }
-      items.five--; history.push(snapOf());
-      auto = { pairs: 0, target: 5, streak0: streak };
-      hintTile = -1; hintSlot = -1; setMsg("おまかせで 5くみ そろえます"); sndSelect();
-      updateHUD(); saveAll(false); autoStep(); return true;
-    }
-    if (id === "reduce") {
-      if (!hand.length) { setMsg("手持ちが ありません"); return false; }
-      const p = pickReduce(); if (!p) { setMsg("いまは つかえません"); return false; }
-      items.reduce--; updateHUD(); saveAll(false);
-      setMsg("手持ちを 1まい へらします");
-      onTapTile(p.tile, { force: true, keepStreak: true, quiet: true });
-      return true;
-    }
-    if (id === "perfect") {
-      let tile = -1, slot = -1;
-      for (let k = 0; k < hand.length && tile < 0; k++) {
-        const cands = []; for (let i = 0; i < N; i++) if (matchSet[i] && deal[i] === hand[k]) cands.push(i);
-        if (cands.length) { tile = cands[0]; slot = k; }
-      }
-      if (tile < 0) { tile = nextMove(alive, hm, true); if (tile < 0) tile = nextMove(alive, hm, false); }
-      if (tile < 0) { setMsg("いまは つかえません"); return false; }
-      items.perfect--; hintTile = tile; hintSlot = slot; strongHint = true;
-      setMsg(slot >= 0 ? "光っている 2まいが、ぴったりです" : "光っている牌が、いちばんよい牌です");
-      sndSelect(); resetIdle(); updateHUD(); saveAll(false); render(); return true;
-    }
-    return false;
-  }
-  function pickReduce() {
-    const hm = handMaskOf(hand);
-    const ord = hand.map(function (t, k) { return k; });
-    ord.sort(function (a, b) { return ((hasFreePartner(hand[a]) ? 1 : 0) - (hasFreePartner(hand[b]) ? 1 : 0)) || (a - b); });
-    let fallback = null;
-    for (let a = 0; a < ord.length; a++) {
-      const k = ord[a], t = hand[k];
-      const cands = [];
-      for (let i = 0; i < N; i++) if (has(alive, i) && deal[i] === t) cands.push(i);
-      cands.sort(function (x, y) { return ((free[y] ? 1 : 0) - (free[x] ? 1 : 0)) || (LAYOUT[y].z - LAYOUT[x].z) || (x - y); });
-      if (!cands.length) continue;
-      if (!fallback) fallback = { tile: cands[0], slot: k };
-      for (let c = 0; c < cands.length; c++) {
-        const j = cands[c]; const mm = clr(alive, j);
-        if (solvableNow(mm, hm & ~(1 << t))) return { tile: j, slot: k };
-      }
-    }
-    return fallback;
-  }
-  function autoStep() {
-    if (!auto) return;
-    if ((aliveEmpty() && hand.length === 0) || auto.pairs >= auto.target) { endAuto(); return; }
-    const m = nextMove(alive, handMaskOf(hand), true);
-    if (m < 0) { endAuto(); return; }
-    onTapTile(m, { auto: true, record: false, keepStreak: true, quiet: true });
-  }
-  function afterAutoStep(info) {
-    if (info.matched) auto.pairs++;
-    if (SCALE === 0) autoStep(); else setTimeout(autoStep, 90);
-  }
-  function endAuto() {
-    const a = auto; auto = null; streak = a ? a.streak0 : streak;
-    setMsg(idleMsg()); updateHUD(); recompute(); saveAll(false); render();
-    if (aliveEmpty() && hand.length === 0) { onCleared(); return; }
-    if (hand.length >= 3 && !pinchOn) { pinchOn = true; startPinch(); }
-    if (isStuck()) { sndNo(); startPhase("shake", { stuck: true, handBefore: hand.slice(), type: -1 }, 620); }
+    idleTimer = setTimeout(function () {
+      if (screenName !== "play" || over || aliveEmpty()) return;
+      if (busy() || menuOpen || tutOpen) { resetIdle(); return; }
+      hint(true);
+    }, IDLE_MS);
   }
 
   /* ============================================================
@@ -878,76 +829,172 @@
   }
 
   /* ============================================================
-   *  絵（100x100の座標で、太く単純なシルエット）
+   *  絵（100x100の座標。中華の旧正月風のフラットな絵：
+   *  配色は 朱赤・青緑・金・クリーム と こい茶の輪郭だけ。太い輪郭、単純な形）
    * ============================================================ */
+  const RED = "#D9483B", RED_D = "#B2322A", TEAL = "#1F8089", TEAL_D = "#145A62", GOLD = "#E8A92A", GOLD_L = "#F6CE6A", CREAM = "#FFF3D6", INK = "#3A2A22";
   function drawIcon(c, id, color, cx, cy, size) {
     c.save();
     c.translate(cx, cy); c.scale(size / 100, size / 100); c.translate(-50, -50);
     c.fillStyle = color; c.strokeStyle = color; c.lineJoin = "round"; c.lineCap = "round";
-    switch (id) {
-      case "chun": icoChun(c); break; case "hatsu": icoHatsu(c); break; case "haku": icoHaku(c); break;
-      case "ichiman": icoIchiman(c); break; case "botan": icoBotan(c, color); break; case "tohro": icoTohro(c, color); break;
-      case "sensu": icoSensu(c, color); break; case "take": icoTake(c, color); break; case "kotobuki": icoKotobuki(c); break; case "fuku": icoFuku(c); break;
-    }
+    const fn = ICONS[id]; if (fn) fn(c, color);
     c.restore();
   }
-  function icoChun(c) { c.lineWidth = 13; c.lineCap = "butt"; c.lineJoin = "miter"; c.strokeRect(19, 30, 62, 40); c.beginPath(); c.moveTo(50, 8); c.lineTo(50, 92); c.stroke(); }
-  function icoHatsu(c) { c.font = "900 96px " + SERIF; c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = 3.5; c.fillText("發", 50, 54); c.strokeText("發", 50, 54); }
-  function icoHaku(c) { c.lineWidth = 10; rrPath(c, 20, 10, 60, 80, 9); c.stroke(); }
-  function icoIchiman(c) {
-    c.lineWidth = 15; c.beginPath(); c.moveTo(16, 33); c.lineTo(84, 33); c.stroke();
-    c.font = "900 50px " + SERIF; c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = 2; c.fillText("萬", 50, 72); c.strokeText("萬", 50, 72);
+  function disc(c, x, y, r, fill, stroke, lw) {
+    c.beginPath(); c.arc(x, y, r, 0, 6.2832);
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 4; c.stroke(); }
   }
-  function icoBotan(c, col) {
-    const cx = 50, cy = 50; c.fillStyle = col;
-    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; c.beginPath(); c.arc(cx + Math.cos(a) * 27, cy + Math.sin(a) * 27, 17, 0, 6.283); c.fill(); }
-    c.beginPath(); c.arc(cx, cy, 30, 0, 6.283); c.fill();
-    c.fillStyle = "#F9B3D8";
-    for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + 0.3; c.beginPath(); c.arc(cx + Math.cos(a) * 13, cy + Math.sin(a) * 13, 12, 0, 6.283); c.fill(); }
-    c.fillStyle = "#FFD54A"; c.beginPath(); c.arc(cx, cy, 8, 0, 6.283); c.fill();
+  function oval(c, x, y, rx, ry, fill, stroke, lw, rot) {
+    c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, 6.2832);
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 4; c.stroke(); }
   }
-  function icoTohro(c, col) {
-    const cap = "#4A210A";
-    c.strokeStyle = cap; c.lineWidth = 4; c.beginPath(); c.moveTo(50, 3); c.lineTo(50, 14); c.stroke();
-    c.fillStyle = cap; rrPath(c, 30, 12, 40, 11, 3); c.fill();
-    c.fillStyle = col; c.beginPath(); c.ellipse(50, 49, 36, 31, 0, 0, 6.283); c.fill();
-    c.strokeStyle = "#B87400"; c.lineWidth = 3.5;
-    c.beginPath(); c.ellipse(50, 49, 14, 29, 0, 0, 6.283); c.stroke();
-    c.beginPath(); c.moveTo(50, 20); c.lineTo(50, 78); c.stroke();
-    c.fillStyle = cap; rrPath(c, 30, 75, 40, 11, 3); c.fill();
-    c.strokeStyle = "#C8102E"; c.lineWidth = 5; c.beginPath(); c.moveTo(50, 86); c.lineTo(50, 97); c.stroke();
+  function poly(c, pts, fill, stroke, lw) {
+    c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let k = 1; k < pts.length; k++) c.lineTo(pts[k][0], pts[k][1]); c.closePath();
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 4; c.stroke(); }
   }
-  function icoSensu(c, col) {
-    const px = 50, py = 86, R = 66, a0 = -146 * Math.PI / 180, a1 = -34 * Math.PI / 180;
-    c.fillStyle = col; c.beginPath(); c.moveTo(px, py); c.arc(px, py, R, a0, a1); c.closePath(); c.fill();
-    c.strokeStyle = "#FFF2D0"; c.lineWidth = 3.2;
-    [-124, -102, -78, -56].forEach(function (d) {
-      const a = d * Math.PI / 180;
-      c.beginPath(); c.moveTo(px + Math.cos(a) * 14, py + Math.sin(a) * 14); c.lineTo(px + Math.cos(a) * (R - 5), py + Math.sin(a) * (R - 5)); c.stroke();
-    });
-    c.strokeStyle = "#E7B238"; c.lineWidth = 5; c.beginPath(); c.arc(px, py, R - 3, a0 + 0.03, a1 - 0.03); c.stroke();
-    c.fillStyle = "#4A210A"; rrPath(c, 45, 84, 10, 14, 4); c.fill();
-  }
-  function icoTake(c, col) {
-    c.fillStyle = col; rrPath(c, 20, 30, 26, 66, 12); c.fill(); rrPath(c, 54, 6, 26, 90, 12); c.fill();
-    c.strokeStyle = "#FAF0DA"; c.lineWidth = 5; c.lineCap = "butt";
-    [[20, 46], [20, 68], [54, 30], [54, 56], [54, 80]].forEach(function (n) { c.beginPath(); c.moveTo(n[0], n[1] + 3); c.lineTo(n[0] + 26, n[1] + 3); c.stroke(); });
-    c.fillStyle = col;
-    [[80, 22, 0.5], [80, 44, 0.2]].forEach(function (L) {
-      c.save(); c.translate(L[0], L[1]); c.rotate(L[2]); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(16, -14, 34, 0); c.quadraticCurveTo(16, 10, 0, 0); c.fill(); c.restore();
-    });
-    c.save(); c.translate(20, 40); c.rotate(Math.PI - 0.5); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(14, -12, 26, 0); c.quadraticCurveTo(14, 9, 0, 0); c.fill(); c.restore();
-  }
-  function icoKotobuki(c) {
-    c.font = "900 92px " + SERIF; c.textAlign = "center"; c.textBaseline = "middle";
-    c.lineWidth = 5; c.strokeStyle = "#7A2200"; c.strokeText("寿", 50, 54);
-    c.lineWidth = 2; c.strokeStyle = "#7A2200"; c.fillStyle = "#E05A00"; c.fillText("寿", 50, 54); c.strokeText("寿", 50, 54);
-  }
-  function icoFuku(c) {
-    c.font = "900 92px " + SERIF; c.textAlign = "center"; c.textBaseline = "middle";
-    c.lineWidth = 7; c.strokeStyle = "#FFF0B0"; c.strokeText("福", 50, 54);
-    c.lineWidth = 3; c.strokeStyle = "#A00A1E"; c.fillStyle = "#B00B26"; c.fillText("福", 50, 54); c.strokeText("福", 50, 54);
-  }
+  function line(c, x1, y1, x2, y2, col, lw) { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.strokeStyle = col; c.lineWidth = lw; c.stroke(); }
+  const ICONS = {
+    chun: function (c) { c.strokeStyle = RED; c.lineWidth = 13; c.lineCap = "butt"; c.lineJoin = "miter"; c.strokeRect(19, 30, 62, 40); c.beginPath(); c.moveTo(50, 8); c.lineTo(50, 92); c.stroke(); },
+    hatsu: function (c) { c.font = "900 96px " + SERIF; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = TEAL; c.strokeStyle = TEAL; c.lineWidth = 3.5; c.fillText("發", 50, 54); c.strokeText("發", 50, 54); },
+    haku: function (c) { c.strokeStyle = "#2F6C93"; c.lineWidth = 10; rrPath(c, 20, 10, 60, 80, 9); c.stroke(); },
+    ichiman: function (c) {
+      c.strokeStyle = RED; c.lineWidth = 15; c.lineCap = "butt"; c.beginPath(); c.moveTo(16, 31); c.lineTo(84, 31); c.stroke();
+      c.font = "900 52px " + SERIF; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = INK; c.strokeStyle = INK; c.lineWidth = 2; c.fillText("萬", 50, 71); c.strokeText("萬", 50, 71);
+    },
+    botan: function (c) {
+      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; disc(c, 50 + Math.cos(a) * 27, 50 + Math.sin(a) * 27, 17, RED, null); }
+      disc(c, 50, 50, 31, RED, null);
+      for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + 0.3; disc(c, 50 + Math.cos(a) * 14, 50 + Math.sin(a) * 14, 12, CREAM, RED_D, 2.5); }
+      disc(c, 50, 50, 8, GOLD, INK, 2.5);
+    },
+    tohro: function (c) {
+      line(c, 50, 3, 50, 14, INK, 4); rrPath(c, 30, 12, 40, 11, 3); c.fillStyle = INK; c.fill();
+      oval(c, 50, 49, 36, 31, GOLD, INK, 3.5);
+      c.strokeStyle = "#B87400"; c.lineWidth = 3.5; c.beginPath(); c.ellipse(50, 49, 14, 29, 0, 0, 6.283); c.stroke(); c.beginPath(); c.moveTo(50, 20); c.lineTo(50, 78); c.stroke();
+      rrPath(c, 30, 75, 40, 11, 3); c.fillStyle = INK; c.fill(); line(c, 50, 86, 50, 97, RED, 5);
+    },
+    sensu: function (c) {
+      const px = 50, py = 88, R = 68, a0 = -146 * Math.PI / 180, a1 = -34 * Math.PI / 180;
+      c.beginPath(); c.moveTo(px, py); c.arc(px, py, R, a0, a1); c.closePath(); c.fillStyle = TEAL; c.fill(); c.strokeStyle = INK; c.lineWidth = 3.5; c.stroke();
+      [-124, -102, -78, -56].forEach(function (d) { const a = d * Math.PI / 180; line(c, px + Math.cos(a) * 16, py + Math.sin(a) * 16, px + Math.cos(a) * (R - 6), py + Math.sin(a) * (R - 6), CREAM, 3.2); });
+      c.beginPath(); c.arc(px, py, R - 4, a0 + 0.04, a1 - 0.04); c.strokeStyle = GOLD; c.lineWidth = 6; c.stroke();
+      rrPath(c, 45, 84, 10, 14, 4); c.fillStyle = INK; c.fill();
+    },
+    take: function (c) {
+      c.fillStyle = "#2B8F7C"; rrPath(c, 20, 30, 26, 66, 12); c.fill(); rrPath(c, 54, 6, 26, 90, 12); c.fill();
+      c.strokeStyle = CREAM; c.lineWidth = 5; c.lineCap = "butt";
+      [[20, 46], [20, 68], [54, 30], [54, 56], [54, 80]].forEach(function (n) { c.beginPath(); c.moveTo(n[0], n[1] + 3); c.lineTo(n[0] + 26, n[1] + 3); c.stroke(); });
+      c.fillStyle = "#2B8F7C";
+      [[80, 22, 0.5], [80, 44, 0.2]].forEach(function (L) { c.save(); c.translate(L[0], L[1]); c.rotate(L[2]); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(16, -14, 34, 0); c.quadraticCurveTo(16, 10, 0, 0); c.fill(); c.restore(); });
+      c.save(); c.translate(20, 40); c.rotate(Math.PI - 0.5); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(14, -12, 26, 0); c.quadraticCurveTo(14, 9, 0, 0); c.fill(); c.restore();
+    },
+    kotobuki: function (c) {
+      c.font = "900 92px " + SERIF; c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
+      c.lineWidth = 9; c.strokeStyle = INK; c.strokeText("寿", 50, 54);
+      c.fillStyle = GOLD; c.fillText("寿", 50, 54);
+    },
+    fuku: function (c) {
+      c.font = "900 92px " + SERIF; c.textAlign = "center"; c.textBaseline = "middle";
+      c.lineWidth = 7; c.strokeStyle = "#FFF0B0"; c.strokeText("福", 50, 54);
+      c.lineWidth = 3; c.strokeStyle = "#A00A1E"; c.fillStyle = "#B00B26"; c.fillText("福", 50, 54); c.strokeText("福", 50, 54);
+    },
+    /* ---- 筒子：ひとつ / ふたつ（たて）/ みっつ（ななめ） ---- */
+    ippin: function (c) {
+      disc(c, 50, 50, 44, TEAL, INK, 4); disc(c, 50, 50, 31, CREAM, null); disc(c, 50, 50, 25, GOLD, INK, 3.5); disc(c, 50, 50, 12, RED, INK, 3);
+      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + 0.39; disc(c, 50 + Math.cos(a) * 37.5, 50 + Math.sin(a) * 37.5, 2.6, CREAM, null); }
+    },
+    ryanpin: function (c) {
+      [[50, 26], [50, 74]].forEach(function (p) { disc(c, p[0], p[1], 22, RED, INK, 4); disc(c, p[0], p[1], 13.5, CREAM, null); disc(c, p[0], p[1], 7, TEAL, INK, 2.5); });
+    },
+    sanpin: function (c) {
+      [[24, 22], [50, 50], [76, 78]].forEach(function (p) { disc(c, p[0], p[1], 18, GOLD, INK, 4); disc(c, p[0], p[1], 10, CREAM, null); disc(c, p[0], p[1], 5, RED, INK, 2); });
+    },
+    /* ---- ひまわり：大きな花と、のびた茎と葉 ---- */
+    himawari: function (c) {
+      const hx = 50, hy = 38;
+      line(c, 50, 58, 50, 97, TEAL, 7);
+      oval(c, 30, 80, 16, 8, TEAL, INK, 2.5, -0.5); oval(c, 70, 72, 16, 8, TEAL, INK, 2.5, 0.5);
+      for (let k = 0; k < 12; k++) {
+        const a = k * Math.PI / 6; c.save(); c.translate(hx, hy); c.rotate(a);
+        c.beginPath(); c.moveTo(-8, -14); c.lineTo(0, -38); c.lineTo(8, -14); c.closePath(); c.fillStyle = GOLD; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.6; c.stroke(); c.restore();
+      }
+      disc(c, hx, hy, 17, "#6A3B20", INK, 3);
+      for (let k = 0; k < 6; k++) { const a = k * 1.047 + 0.3; disc(c, hx + Math.cos(a) * 8, hy + Math.sin(a) * 8, 1.8, GOLD_L, null); }
+    },
+    /* ---- 犬：まるい顔と、たれた大きな耳、した ---- */
+    inu: function (c) {
+      oval(c, 18, 56, 13, 28, "#7A4526", INK, 3.5, 0.18); oval(c, 82, 56, 13, 28, "#7A4526", INK, 3.5, -0.18);
+      oval(c, 50, 52, 30, 30, GOLD, INK, 4);
+      oval(c, 50, 66, 19, 15, CREAM, INK, 3);
+      poly(c, [[43, 72], [57, 72], [57, 84], [50, 90], [43, 84]], RED, INK, 2.8);
+      oval(c, 50, 60, 8, 5.5, INK, null);
+      disc(c, 38, 45, 4.6, INK, null); disc(c, 62, 45, 4.6, INK, null); disc(c, 39.5, 43.5, 1.4, CREAM, null); disc(c, 63.5, 43.5, 1.4, CREAM, null);
+      c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(50, 65); c.lineTo(50, 72); c.stroke();
+    },
+    /* ---- 猫：とがった耳と、ひげ ---- */
+    neko: function (c) {
+      poly(c, [[16, 46], [20, 6], [46, 26]], TEAL, INK, 4); poly(c, [[84, 46], [80, 6], [54, 26]], TEAL, INK, 4);
+      poly(c, [[24, 36], [26, 17], [38, 28]], "#F4B8A8", null); poly(c, [[76, 36], [74, 17], [62, 28]], "#F4B8A8", null);
+      oval(c, 50, 58, 36, 30, TEAL, INK, 4);
+      [[34, 52], [66, 52]].forEach(function (p) { oval(c, p[0], p[1], 8.5, 9, GOLD_L, INK, 2.5); oval(c, p[0], p[1], 2.4, 7, INK, null); });
+      poly(c, [[45, 63], [55, 63], [50, 70]], RED, INK, 2.2);
+      c.strokeStyle = INK; c.lineWidth = 2.6; c.beginPath(); c.moveTo(50, 70); c.quadraticCurveTo(44, 78, 38, 74); c.moveTo(50, 70); c.quadraticCurveTo(56, 78, 62, 74); c.stroke();
+      [[-1, 0], [-1, 1], [-1, 2]].forEach(function (s, k) { line(c, 12, 66 + k * 6, 30, 66 + k * 3.2, CREAM, 2.4); line(c, 88, 66 + k * 6, 70, 66 + k * 3.2, CREAM, 2.4); });
+    },
+    /* ---- 小鳥：まるくて小さな鳥（えだにとまる） ---- */
+    kotori: function (c) {
+      line(c, 6, 88, 94, 88, "#7A4526", 6); poly(c, [[70, 88], [90, 78], [86, 90]], TEAL, INK, 2.5);
+      line(c, 44, 78, 44, 88, INK, 3.5); line(c, 58, 78, 58, 88, INK, 3.5);
+      poly(c, [[68, 56], [96, 42], [90, 66]], TEAL_D, INK, 3.2);
+      oval(c, 48, 52, 30, 28, TEAL, INK, 4);
+      oval(c, 46, 64, 17, 13, CREAM, null);
+      oval(c, 58, 54, 14, 10, TEAL_D, INK, 3, -0.4);
+      poly(c, [[20, 46], [4, 52], [20, 58]], GOLD, INK, 3);
+      disc(c, 33, 42, 4.6, INK, null); disc(c, 34.5, 40.5, 1.4, CREAM, null);
+    },
+    /* ---- 豪華な鳥（鳳凰）：冠・長い首・目玉もようの長い尾 ---- */
+    houou: function (c) {
+      [[94, 18], [97, 44], [92, 70], [74, 90], [48, 95]].forEach(function (f, k) {
+        const col = (k % 2 === 0) ? RED : TEAL, dx = f[0] - 46, dy = f[1] - 64, L = Math.sqrt(dx * dx + dy * dy), nx = -dy / L * 11, ny = dx / L * 11;
+        c.beginPath(); c.moveTo(46, 64); c.quadraticCurveTo(46 + dx * 0.5 + nx, 64 + dy * 0.5 + ny, f[0], f[1]); c.quadraticCurveTo(46 + dx * 0.5 - nx, 64 + dy * 0.5 - ny, 46, 64); c.closePath();
+        c.fillStyle = col; c.fill(); c.strokeStyle = INK; c.lineWidth = 3.2; c.stroke();
+        disc(c, f[0], f[1], 8.5, GOLD, INK, 2.8); disc(c, f[0], f[1], 3.4, col, null);
+      });
+      oval(c, 40, 62, 27, 19, RED, INK, 4.2, -0.3);
+      oval(c, 38, 66, 15, 9, GOLD_L, INK, 2.8, -0.3);
+      c.lineCap = "round"; c.beginPath(); c.moveTo(30, 52); c.quadraticCurveTo(10, 46, 22, 26); c.lineWidth = 15; c.strokeStyle = INK; c.stroke();
+      c.beginPath(); c.moveTo(30, 52); c.quadraticCurveTo(10, 46, 22, 26); c.lineWidth = 8; c.strokeStyle = RED; c.stroke();
+      [[10, 4], [20, 1], [30, 4]].forEach(function (p, k) { line(c, 22 + k * 3 - 3, 16, p[0] + 6, p[1] + 6, GOLD, 4); disc(c, p[0] + 6, p[1] + 6, 4.4, GOLD, INK, 2); });
+      oval(c, 24, 22, 12, 11, RED, INK, 4);
+      poly(c, [[14, 20], [-2, 26], [14, 30]], GOLD, INK, 2.8);
+      disc(c, 25, 20, 3.2, INK, null); disc(c, 26, 19, 1, CREAM, null);
+    },
+    /* ---- トラ：王の字の ひたい、しま、まるい耳 ---- */
+    tora: function (c) {
+      disc(c, 20, 26, 12, "#E26B3A", INK, 4); disc(c, 80, 26, 12, "#E26B3A", INK, 4); disc(c, 20, 26, 5.5, CREAM, null); disc(c, 80, 26, 5.5, CREAM, null);
+      oval(c, 50, 56, 40, 36, "#E26B3A", INK, 4);
+      poly(c, [[10, 50], [26, 52], [12, 60]], INK, null); poly(c, [[10, 66], [26, 64], [14, 74]], INK, null);
+      poly(c, [[90, 50], [74, 52], [88, 60]], INK, null); poly(c, [[90, 66], [74, 64], [86, 74]], INK, null);
+      c.strokeStyle = INK; c.lineWidth = 4.2; c.lineCap = "round";
+      c.beginPath(); c.moveTo(37, 24); c.lineTo(63, 24); c.moveTo(40, 33); c.lineTo(60, 33); c.moveTo(38, 42); c.lineTo(62, 42); c.moveTo(50, 22); c.lineTo(50, 44); c.stroke();
+      oval(c, 50, 70, 20, 14, CREAM, INK, 3);
+      [[36, 54], [64, 54]].forEach(function (p) { oval(c, p[0], p[1], 7, 6, CREAM, INK, 2.5); disc(c, p[0], p[1], 3, INK, null); });
+      poly(c, [[44, 62], [56, 62], [50, 69]], INK, null);
+      c.beginPath(); c.moveTo(50, 69); c.lineTo(50, 75); c.moveTo(42, 78); c.quadraticCurveTo(50, 83, 58, 78); c.lineWidth = 2.8; c.stroke();
+    },
+    /* ---- パンダ：白い顔、黒い耳、黒い目のまわり ---- */
+    panda: function (c) {
+      disc(c, 20, 22, 13, INK, null); disc(c, 80, 22, 13, INK, null);
+      oval(c, 50, 54, 38, 34, "#FFFDF4", INK, 4);
+      oval(c, 33, 50, 10, 14, INK, null, 0, 0.5); oval(c, 67, 50, 10, 14, INK, null, 0, -0.5);
+      disc(c, 34, 49, 3.8, CREAM, null); disc(c, 66, 49, 3.8, CREAM, null);
+      oval(c, 50, 66, 8, 5.5, INK, null);
+      c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(50, 70); c.lineTo(50, 76); c.moveTo(41, 79); c.quadraticCurveTo(50, 85, 59, 79); c.stroke();
+    }
+  };
   function rrPath(c, x, y, w, h, r) {
     const rr = Math.min(r, w / 2, h / 2);
     c.beginPath(); c.moveTo(x + rr, y); c.arcTo(x + w, y, x + w, y + h, rr); c.arcTo(x + w, y + h, x, y + h, rr);
@@ -1010,10 +1057,15 @@
     }
     if (o.free === false) { c.fillStyle = bonus ? "rgba(30,14,6,0.30)" : "rgba(30,14,6,0.46)"; rrPath(c, x, y, w, h, r); c.fill(); }
     if (o.match) { c.strokeStyle = "#17B866"; c.lineWidth = Math.max(3, w * 0.06); rrPath(c, x - w * 0.02, y - w * 0.02, w + w * 0.04, h + w * 0.04, r); c.stroke(); }
-    if (o.hint != null) {
-      c.save(); c.shadowColor = "rgba(255,214,70," + (0.55 + 0.4 * o.hint) + ")"; c.shadowBlur = w * (0.18 + 0.22 * o.hint);
-      c.strokeStyle = "#FFD23A"; c.lineWidth = Math.max(4, w * (0.07 + 0.03 * o.hint) * (o.strong ? 1.4 : 1));
-      rrPath(c, x - w * 0.02, y - w * 0.02, w + w * 0.04, h + w * 0.04, r); c.stroke(); c.restore();
+    if (o.dim) { c.fillStyle = "rgba(22,8,6," + o.dim + ")"; rrPath(c, x, y, w, h, r); c.fill(); }
+    if (o.hint != null) {   /* ヒント：金色の光が、ゆっくり脈うつ */
+      const p = o.hint;
+      c.save(); c.globalAlpha = 0.10 + 0.16 * p; c.fillStyle = "#FFD23A"; rrPath(c, x, y, w, h, r); c.fill(); c.restore();
+      c.save(); c.shadowColor = "rgba(255,200,40," + (0.8 + 0.2 * p) + ")"; c.shadowBlur = w * (0.30 + 0.50 * p);
+      c.strokeStyle = "#FFD23A"; c.lineWidth = Math.max(5, w * (0.085 + 0.035 * p));
+      rrPath(c, x - w * 0.03, y - w * 0.03, w * 1.06, h + w * 0.06, r); c.stroke();
+      c.shadowBlur = 0; c.strokeStyle = "rgba(255,246,200," + (0.55 + 0.4 * p) + ")"; c.lineWidth = Math.max(2, w * 0.03);
+      rrPath(c, x + w * 0.01, y + w * 0.01, w * 0.98, h - w * 0.02, r); c.stroke(); c.restore();
     }
     if (o.glow) {
       c.save(); c.shadowColor = "rgba(255,226,120," + o.glow + ")"; c.shadowBlur = w * 0.35;
@@ -1105,7 +1157,7 @@
         o.scale = Math.max(0.01, sc); o.alpha = p < 0.55 ? 1 : Math.max(0, 1 - (p - 0.55) / 0.45); o.glow = Math.min(0.95, 0.4 + p);
       } else if (it.kind === "shake") { x += Math.sin(it.p * Math.PI * 7) * s.w * 0.06 * (1 - it.p); o.red = 0.9; }
       else if (it.kind === "stuck") { x += Math.sin(it.p * Math.PI * 6) * s.w * 0.04 * (1 - it.p); o.red = 0.7; }
-      if (it.slot === hintSlot && it.kind === "n") { o.hint = pulse; o.strong = true; }
+      if (it.kind === "n" && hintTiles.length) { if (hintSlots.indexOf(it.slot) >= 0) o.hint = (Math.sin(now / 650) + 1) / 2; else o.dim = 0.6; }
       drawTile(c, it.t, x, s.y, s.w, s.h, o);
     });
     c.restore();
@@ -1151,7 +1203,7 @@
     c.font = "900 " + fs + "px " + SANS; c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
     c.lineWidth = fs * 0.16; c.strokeStyle = "#3A0A10"; c.strokeText(banner.text, 0, 0);
     c.fillStyle = "#FFC27A"; c.fillText(banner.text, 0, 0);
-    c.font = "700 " + fs * 0.42 + "px " + SANS; c.fillStyle = "#FFE9C8"; c.lineWidth = fs * 0.08; c.strokeText("「道具」を つかってみましょう", 0, fs * 0.85); c.fillText("「道具」を つかってみましょう", 0, fs * 0.85);
+    c.font = "700 " + fs * 0.42 + "px " + SANS; c.fillStyle = "#FFE9C8"; c.lineWidth = fs * 0.08; c.strokeText("同じ絵の牌を さがしましょう", 0, fs * 0.85); c.fillText("同じ絵の牌を さがしましょう", 0, fs * 0.85);
     c.restore();
   }
   function drawCelebration(c, now) {
@@ -1199,17 +1251,21 @@
     for (let i = 0; i < N; i++) if (has(alive, i)) order.push(i);
     pending.forEach(function (r) { if (order.indexOf(r.tile) < 0) order.push(r.tile); });
     order.sort(function (a, b) { const A = LAYOUT[a], B = LAYOUT[b]; return (A.z - B.z) || (A.y - B.y) || (A.x - B.x); });
-    const pulse = (Math.sin(now / 330) + 1) / 2;
-    const pendingSet = {};
+    const hp = (Math.sin(now / 650) + 1) / 2;   /* ゆっくりした脈（約4秒に1回） */
+    const pendingSet = {}, hintSet = {};
     pending.forEach(function (r) { pendingSet[r.tile] = true; });
-    for (let k = 0; k < order.length; k++) {
-      const i = order[k], r = tileRect(i);
+    const hintOn = hintTiles.length > 0 && !anim;
+    if (hintOn) hintTiles.forEach(function (i) { hintSet[i] = true; });
+    function paint(i, hinted) {
+      const r = tileRect(i);
       drawTile(c, deal[i], r.x, r.y, r.w, r.h, {
-        z: r.z, free: !!free[i] && !pendingSet[i], match: !!matchSet[i] && !anim && !over && !auto && !pendingSet[i],
-        hint: (i === hintTile) ? pulse : null, strong: strongHint && i === hintTile, t: now,
+        z: r.z, free: !!free[i] && !pendingSet[i], match: !!matchSet[i] && !anim && !over && !pendingSet[i] && !hintOn,
+        hint: hinted ? hp : null, dim: (hintOn && !hinted && !pendingSet[i]) ? 0.6 : 0, t: now,
         glow: pendingSet[i] ? 0.7 : 0
       });
     }
+    for (let k = 0; k < order.length; k++) { const i = order[k]; if (!hintSet[i]) paint(i, false); }
+    for (let k = 0; k < order.length; k++) { const i = order[k]; if (hintSet[i]) paint(i, true); }
     /* ピンチ：画面のまわりをほんの少し暗く、赤みをそえる */
     if (pinchAmt > 0.01) {
       const T = metrics.tray, a = pinchAmt, top = T.y + T.h + metrics.pad * 0.4;
@@ -1234,7 +1290,7 @@
     const target = pinchTarget();
     pinchAmt += (target - pinchAmt) * Math.min(1, dt * 4.5); if (Math.abs(target - pinchAmt) < 0.01) pinchAmt = target;
   }
-  function needFrame() { return !!(anim || cel || banner || hintTile >= 0 || Math.abs(pinchTarget() - pinchAmt) > 0.01 || (pinchShake && performance.now() - pinchShake < 900)); }
+  function needFrame() { return !!(anim || cel || banner || hintTiles.length > 0 || Math.abs(pinchTarget() - pinchAmt) > 0.01 || (pinchShake && performance.now() - pinchShake < 900)); }
   function bonusAlive() { for (let i = 0; i < N; i++) if (deal[i] === BONUS && has(alive, i)) return true; return false; }
   function frame(now) {
     raf = 0; step(now); draw(now); lastFrame = now;
@@ -1253,12 +1309,10 @@
   function onCleared() {
     clearTimeout(idleTimer);
     stats.clears++;
-    const got = nextItemFromBag(); items[got]++;
     saveAll(true);
     const go = function () {
       $("clear-main").textContent = (stats.clears % 2 === 1) ? "よくできました！" : "みごと！";
       $("clear-count").textContent = "クリア　" + stats.clears + "かいめ";
-      $("clear-reward").innerHTML = "どうぐを もらいました<br><b>" + ITEM_NAMES[got] + "</b>　× 1<br><span style='font-size:0.8em;opacity:.85'>（いま " + items[got] + "こ もっています）</span>";
       show("clear"); fxStart(); sndFanfare();
     };
     render(); updateHUD();
@@ -1274,7 +1328,7 @@
     const U = Math.min(fx.w, fx.h) / 800;
     const cols = ["#D4202C", "#F2C14E", "#FFF3D6", "#E8604A", "#FFD866", "#FF8FB8"];
     fx.conf = []; for (let k = 0; k < 110; k++) fx.conf.push({ x: Math.random() * fx.w, y0: Math.random() * (fx.h + 80), vy: (50 + Math.random() * 80) * U, sw: 1 + Math.random() * 2, amp: (10 + Math.random() * 30) * U, ph: Math.random() * 6.28, w: (7 + Math.random() * 8) * U, h: (12 + Math.random() * 10) * U, vr: (Math.random() - 0.5) * 3, flip: 2 + Math.random() * 4, color: cols[k % cols.length] });
-    fx.floats = []; for (let k = 0; k < 10; k++) fx.floats.push({ type: k === 9 ? BONUS : k % NT, x: (0.08 + 0.84 * ((k * 0.37) % 1)) * fx.w, y0: Math.random() * fx.h, vy: (28 + Math.random() * 30) * U, amp: (14 + Math.random() * 22) * U, sw: 0.5 + Math.random() * 0.8, ph: Math.random() * 6.28, s: (74 + Math.random() * 30) * U, rot: 0.25 + Math.random() * 0.25 });
+    fx.floats = []; for (let k = 0; k < 10; k++) fx.floats.push({ type: k === 9 ? BONUS : (k * 2) % NT, x: (0.08 + 0.84 * ((k * 0.37) % 1)) * fx.w, y0: Math.random() * fx.h, vy: (28 + Math.random() * 30) * U, amp: (14 + Math.random() * 22) * U, sw: 0.5 + Math.random() * 0.8, ph: Math.random() * 6.28, s: (74 + Math.random() * 30) * U, rot: 0.25 + Math.random() * 0.25 });
     const pal = [["#FFD866", "#FFF3D6"], ["#FF6A5A", "#FFD0A0"], ["#FFE08A", "#FF9AC0"], ["#FFFFFF", "#F2C14E"]];
     fx.bursts = []; let tt = 0.5;
     for (let k = 0; k < 400; k++) { fx.bursts.push({ t: tt, x: (0.15 + Math.random() * 0.7) * fx.w, y: (0.12 + Math.random() * 0.4) * fx.h, hue: pal[k % 4], n: 44 + Math.floor(Math.random() * 18), sp: (150 + Math.random() * 120) * U }); tt += 0.85 + Math.random() * 0.7; }
@@ -1322,6 +1376,55 @@
   }
 
   /* ============================================================
+   *  はじめての人のための「あそびかた」（初回だけ自動で出る。メニューからもう一度見られる）
+   * ============================================================ */
+  let tutPage = 0;
+  function tileCanvas(idx, w, o) {
+    const h = Math.round(w * 4 / 3), c = document.createElement("canvas"), d = 2, pad = 10;
+    c.width = (w + pad * 2) * d; c.height = (h + pad * 2) * d; c.style.width = (w + pad * 2) + "px"; c.style.height = (h + pad * 2) + "px";
+    const cx = c.getContext("2d"); cx.scale(d, d); drawTile(cx, idx, pad, pad, w, h, Object.assign({ z: 2, free: true, t: 600 }, o || {}));
+    return c;
+  }
+  function tutText(t, cls) { const d = document.createElement("div"); d.className = "tut-sym" + (cls ? " " + cls : ""); d.textContent = t; return d; }
+  function typeIndex(id) { for (let k = 0; k < TYPES.length; k++) if (TYPES[k].id === id) return k; return 0; }
+  const TUT_PAGES = [
+    { title: "同じ絵を 2つ そろえよう", text: "同じ絵の牌を 2つ そろえると、<br>牌が 消えます。",
+      demo: function (box) { const T = typeIndex("chun"); box.append(tileCanvas(T, 92), tutText("＋"), tileCanvas(T, 92), tutText("→"), tutText("消える！", "big")); } },
+    { title: "手持ちは 4つまで", text: "さわった牌は、上の「手持ち」に入ります。<br>4つまで ためておけます。",
+      demo: function (box) {
+        const tray = document.createElement("div"); tray.className = "tut-tray";
+        ["botan", "take", "chun"].forEach(function (id) { tray.appendChild(tileCanvas(typeIndex(id), 74)); });
+        const e = document.createElement("div"); e.className = "tut-empty"; tray.appendChild(e);
+        const cap = document.createElement("div"); cap.className = "tut-cap"; cap.textContent = "手持ち（4つまで）";
+        box.className = "tut-col"; box.append(cap, tray);
+      } },
+    { title: "4つとも ちがう絵で おしまい", text: "手持ちの4つが ぜんぶ ちがう絵に なると、<br>おしまいです。<br>でも「2手前に戻る」で やりなおせます。",
+      demo: function (box) {
+        const tray = document.createElement("div"); tray.className = "tut-tray bad";
+        ["sanpin", "panda", "inu", "houou"].forEach(function (id) { tray.appendChild(tileCanvas(typeIndex(id), 74)); });
+        box.className = "tut-col"; box.append(tray);
+      } },
+    { title: "こまったら、ヒント", text: "10秒 なにもしないと、<br>とる牌が 金色に ひかって 教えてくれます。",
+      demo: function (box) { box.append(tileCanvas(typeIndex("tohro"), 86, { dim: 0.5 }), tileCanvas(typeIndex("neko"), 96, { hint: 0.85 }), tileCanvas(typeIndex("take"), 86, { dim: 0.5 })); } }
+  ];
+  function renderTutorial() {
+    const p = TUT_PAGES[tutPage], last = tutPage >= TUT_PAGES.length - 1;
+    $("tut-step").textContent = (tutPage + 1) + " / " + TUT_PAGES.length;
+    $("tut-title").textContent = p.title; $("tut-text").innerHTML = p.text;
+    const box = $("tut-demo"); box.innerHTML = ""; box.className = ""; p.demo(box);
+    $("tut-next").textContent = last ? "はじめる" : "つぎへ";
+    $("tut-prev").style.visibility = tutPage > 0 ? "visible" : "hidden";
+  }
+  function openTutorial() {
+    tutPage = 0; tutOpen = true; closeMenu(); clearHint(); clearTimeout(idleTimer);
+    renderTutorial(); el.tut.classList.remove("hidden"); el.tut.setAttribute("aria-hidden", "false"); updateHUD();
+  }
+  function closeTutorial() {
+    tutOpen = false; tutMark(); el.tut.classList.add("hidden"); el.tut.setAttribute("aria-hidden", "true");
+    updateHUD(); if (screenName === "play") { render(); resetIdle(); }
+  }
+
+  /* ============================================================
    *  入力
    * ============================================================ */
   function hitTest(cssX, cssY) {
@@ -1350,11 +1453,19 @@
   }
   $("btn-start").addEventListener("click", function () { ensureAudio(); savedGame = null; startGame(false); });
   $("btn-continue").addEventListener("click", function () { ensureAudio(); if (validGame(savedGame)) restoreGame(savedGame); else startGame(false); });
-  $("btn-hint").addEventListener("click", function () { ensureAudio(); hint(); });
-  ITEM_IDS.forEach(function (id) { $("it-" + id).addEventListener("click", function () { ensureAudio(); useItem(id); }); });
+  $("btn-hint").addEventListener("click", function () { ensureAudio(); hint(false); });
+  /* どこかをさわったら、ヒントを消して、また10秒かぞえなおす */
+  document.addEventListener("pointerdown", function () {
+    if (hintTiles.length) { clearHint(); render(); }
+    if (screenName === "play" && !over && !menuOpen && !tutOpen) resetIdle();
+  }, true);
   $("btn-menu").addEventListener("click", function () { ensureAudio(); if (menuOpen) closeMenu(); else openMenu(); });
   $("btn-resume").addEventListener("click", function () { closeMenu(); render(); resetIdle(); });
   el.menu.addEventListener("click", function (ev) { if (ev.target === el.menu) closeMenu(); });
+  $("btn-howto").addEventListener("click", function () { closeMenu(); openTutorial(); });
+  $("btn-howto-title").addEventListener("click", function () { ensureAudio(); openTutorial(); });
+  $("tut-next").addEventListener("click", function () { ensureAudio(); if (tutPage >= TUT_PAGES.length - 1) closeTutorial(); else { tutPage++; renderTutorial(); } });
+  $("tut-prev").addEventListener("click", function () { if (tutPage > 0) { tutPage--; renderTutorial(); } });
   $("btn-restart").addEventListener("click", function () { startGame(true); });
   $("btn-new").addEventListener("click", function () { startGame(false); });
   $("btn-sound").addEventListener("click", function () {
@@ -1377,7 +1488,7 @@
 
   function drawSamples() {
     el.samples.innerHTML = "";
-    [0, 9, 8].forEach(function (idx) {
+    [0, BONUS, 8].forEach(function (idx) {
       const c = document.createElement("canvas"), w = 92, h = 123;
       c.width = (w + 14) * 2; c.height = (h + 14) * 2; c.style.width = (w + 14) + "px"; c.style.height = (h + 14) + "px";
       const cx = c.getContext("2d"); cx.scale(2, 2); drawTile(cx, idx, 3, 3, w, h, { z: 2, free: true, t: 600 });
@@ -1390,26 +1501,27 @@
    * ============================================================ */
   window.__yasa = {
     N: N, NT: NT, BONUS: BONUS, TYPES: TYPES,
-    state: function () { return { mask: copyM(alive), alive: aliveCount(), hand: hand.slice(), streak: streak, over: over, overKind: overKind, hist: history.length, busy: busy(), screen: screenName, hintTile: hintTile, celText: cel && cel.text, deal: deal.slice(), pinchOn: pinchOn, pinchAmt: pinchAmt, banner: banner && banner.text, auto: !!auto, menuOpen: menuOpen }; },
+    state: function () { return { mask: copyM(alive), alive: aliveCount(), hand: hand.slice(), streak: streak, over: over, overKind: overKind, hist: history.length, busy: busy(), screen: screenName, hintTile: hintTiles.length ? hintTiles[0] : -1, hintTiles: hintTiles.slice(), hintSlots: hintSlots.slice(), tutOpen: tutOpen, celText: cel && cel.text, deal: deal.slice(), pinchOn: pinchOn, pinchAmt: pinchAmt, banner: banner && banner.text, menuOpen: menuOpen }; },
     snapshotHistory: function () { return history.map(function (h) { return { mask: h.mask.slice(), hand: h.hand.slice(), streak: h.streak }; }); },
     freeTiles: function () { const o = []; for (let i = 0; i < N; i++) if (free[i]) o.push(i); return o; },
     tap: function (i) { return onTapTile(i); },
     tileCenter: function (i) { const r = tileRect(i), b = canvas.getBoundingClientRect(); return { x: b.left + (r.x + r.w / 2) / canvas.width * b.width, y: b.top + (r.y + r.h / 2) / canvas.height * b.height }; },
-    nextMove: function () { return nextMove(alive, handMaskOf(hand), false); },
+    nextMove: function () { return nextMove(alive, handMaskOf(hand)); },
     solvable: function () { return solvableNow(alive, handMaskOf(hand)); },
     newGame: function () { startGame(false); },
     genCheck: function () {
       const g = generateDeal(); const saved = deal; deal = g.deal.slice();
       const cnt = new Array(BONUS + 1).fill(0); g.deal.forEach(function (v) { cnt[v]++; });
       const regular = cnt.slice(0, NT);
-      const twelves = regular.filter(function (x) { return x === 12; }).length;
-      const tens = regular.filter(function (x) { return x === 10; }).length;
-      const r = { maxHand: g.maxHand, bonusCount: cnt[BONUS], counts: regular, evenCounts: regular.every(function (x) { return x % 2 === 0; }), total: g.deal.length, typeCountOk: twelves === 3 && tens === 6 && regular.reduce(function (a, b) { return a + b; }, 0) === 96, solvable: solvableNow(fullMask(), 0) };
+      const twelves = regular.filter(function (x) { return x === 6; }).length;
+      const tens = regular.filter(function (x) { return x === 4; }).length;
+      const r = { maxHand: g.maxHand, bonusCount: cnt[BONUS], counts: regular, evenCounts: regular.every(function (x) { return x % 2 === 0; }), total: g.deal.length, typeCountOk: twelves === 10 && tens === 9 && regular.reduce(function (a, b) { return a + b; }, 0) === 96, solvable: solvableNow(fullMask(), 0) };
       deal = saved; return r;
     },
     setScale: function (s) { SCALE = s; },
     back2: back2, restartAll: restartAll, undo: undo, hint: hint,
-    useItem: useItem, items: function () { return Object.assign({}, items); }, setItems: function (o) { items = Object.assign(items, o); updateHUD(); },
+    hitAtCanvas: function (px, py) { const r = canvas.getBoundingClientRect(); return hitTest(r.left + px / canvas.width * r.width, r.top + py / canvas.height * r.height); },
+    setGen: function (o) { Object.assign(GEN, o); }, openTutorial: openTutorial, closeTutorial: closeTutorial, tutSeen: tutSeen, tutNext: function () { $("tut-next").click(); }, resetIdle: resetIdle, clearHint: clearHint, computeHint: computeHint, layout: function () { return LAYOUT.map(function (t) { return { x: t.x, y: t.y, z: t.z }; }); }, isFree: function (i) { return !!free[i]; }, tileRect: function (i) { return rectOf(i); },
     overVisible: function () { return !el.over.classList.contains("hidden"); },
     clearVisible: function () { return el.clear.classList.contains("hidden") === false; },
     celebrate: function (n) { celebrateFor(n); }, setStreak: function (n) { streak = n; updateHUD(); },
@@ -1427,16 +1539,17 @@
     const q = location.search;
     if (/\bgallery=1\b/.test(q)) runGallery();
     else if (/\bplay=1\b/.test(q)) startGame(false);
+    if (/\btutorial=1\b/.test(q) || (!tutSeen() && !/\b(gallery|play)=1\b/.test(q))) openTutorial();
   }
   function runGallery() {
-    show("play"); $("side").style.display = "none"; $("msg").textContent = "10種類（福のボーナス牌を含む）";
+    show("play"); $("msg").textContent = "20種類（福のボーナス牌を含む）";
     $("remain").textContent = ""; $("streak").textContent = "";
     const go = function () {
       const wrap = $("board-wrap").getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       canvas.width = Math.floor(wrap.width * dpr); canvas.height = Math.floor(wrap.height * dpr);
       const W = canvas.width, H = canvas.height, c = ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
-      const cols = 5, rows = 2, gap = Math.min(W, H) * 0.035;
+      const cols = 5, rows = 4, gap = Math.min(W, H) * 0.03;
       let tw = (W - gap * (cols + 1)) / cols, th = tw * 4 / 3;
       if (rows * th + (rows + 1) * gap > H) { th = (H - gap * (rows + 1)) / rows; tw = th * 3 / 4; }
       const ox = (W - (cols * tw + (cols - 1) * gap)) / 2, oy = (H - (rows * th + (rows - 1) * gap)) / 2;
